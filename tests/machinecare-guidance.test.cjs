@@ -17,7 +17,7 @@ function load(file) {
   }, loaded, loaded.exports);
   return loaded.exports;
 }
-const { machineCareGuard, MACHINECARE_PROMPT } = load(path.resolve(__dirname, "../src/lib/machinecare-chat.ts"));
+const { machineCareGuard, machineCareConversationHazardReply, MACHINECARE_PROMPT } = load(path.resolve(__dirname, "../src/lib/machinecare-chat.ts"));
 
 test("customer service answers stay separate from recruitment and explicit partnership routes to its form", () => {
   for (const question of ["다운로드는 어디서 하나요?", "데이터 복구를 상담하고 싶어요", "AI PC도 지원하나요?"]) {
@@ -65,4 +65,44 @@ test("routine downloads and fees remain available when no hazard is reported", (
   }
   assert.match(machineCareGuard("출장 요금은 얼마인가요?", "pc", false), /\/machinecare\/visit/);
   assert.match(machineCareGuard("출장 연기 때문에 요금이 바뀌나요?", "pc", false), /\/machinecare\/visit/);
+});
+
+test("common hazard reports remain urgent despite variation in spelling or phrasing", () => {
+  for (const question of [
+    "PC에서 탄내가 나는데 다운로드할까요?",
+    "PC에서 연기가 많이 나요. 무료 점검을 내려받으면 되나요?",
+    "PC에서 연기가 없어지지 않고 계속 나요. 출장 요금은 얼마인가요?",
+    "연기는 없어요, 불꽃이 심하게 튀어요. 요금은요?",
+    "연기가 나지는 않는데 탄 냄새가 심해요",
+    "PC에서 연기가 났는데 지금은 안 나요. 다운로드할까요?",
+  ]) {
+    assert.match(machineCareGuard(question, "pc", false), /^기기 사용을 즉시 중단하세요/, question);
+  }
+});
+
+test("explicit denials and postponed visits do not trigger physical hazard guidance", () => {
+  for (const question of [
+    "스파크가 튀지는 않아요",
+    "연기가 나는 건 아니에요",
+    "연기가 전혀 없다",
+    "탄내는 안 나요",
+  ]) {
+    assert.equal(machineCareGuard(question, "pc", false), null, question);
+    assert.match(machineCareGuard(question + ". 출장 요금은 얼마인가요?", "pc", false), /\/machinecare\/visit/, question);
+  }
+  assert.equal(machineCareGuard("출장 연기?", "pc", false), null);
+});
+
+test("company device names and one related follow-up get the same safety priority", () => {
+  assert.match(machineCareConversationHazardReply("company", "맥북에서 연기가 나요"), /^기기 사용을 즉시 중단하세요/);
+  assert.equal(machineCareConversationHazardReply("company", "공연에서 연기가 많이 나요"), null);
+  const previous = "맥북에서 연기가 많이 나요";
+  for (const source of ["machinecare", "company"]) {
+    assert.match(machineCareConversationHazardReply(source, "그럼 다운로드는 어디서 하나요?", previous), /^기기 사용을 즉시 중단하세요/);
+    assert.match(machineCareConversationHazardReply(source, "연기는 이제 안 나는데 다시 켜도 될까요?", previous), /^기기 사용을 즉시 중단하세요/);
+    assert.equal(machineCareConversationHazardReply(source, "다른 노트북에 다운로드하려고요", previous), null);
+    assert.equal(machineCareConversationHazardReply(source, "수리 기사가 사용해도 된다고 확인했어요. 다운로드는 어디서 하나요?", previous), null);
+    assert.match(machineCareConversationHazardReply(source, "수리 기사가 사용해도 된다고 확인하진 않았어요. 다운로드는 어디서 하나요?", previous), /^기기 사용을 즉시 중단하세요/);
+  }
+  assert.equal(machineCareConversationHazardReply("driver", "맥북에서 연기가 나요", previous), null);
 });
