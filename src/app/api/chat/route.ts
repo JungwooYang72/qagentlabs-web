@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { classifyIntent, getRecommendation, retrieveContext, Intent, retrieveDriverContext } from "@/lib/rag/retriever";
 import { callbackAvailable } from "@/lib/machinecare-callback-store";
-import { MACHINECARE_PROMPT, machineCareGuard, machineCarePhysicalHazardReply } from "@/lib/machinecare-chat";
+import { MACHINECARE_PROMPT, machineCareGuard, machineCareConversationHazardReply } from "@/lib/machinecare-chat";
 import { isMachineCareInquiry, MACHINECARE_INQUIRIES } from "@/lib/machinecare";
 
 const DRIVER_SYSTEM_PROMPT = `당신은 QAgent Driver Hub의 공식 안내 도우미입니다.
@@ -79,14 +79,11 @@ export async function POST(req: Request) {
       }
       messages.push({ role: item.role as ChatMessage["role"], content: item.content });
     }
-    const lastUserMessage = messages.findLast(m => m.role === "user")?.content.trim();
+    const userMessages = messages.filter(m => m.role === "user");
+    const lastUserMessage = userMessages.at(-1)?.content.trim();
     if (!lastUserMessage) return NextResponse.json({ error: "질문을 입력해 주세요." }, { status: 400 });
-    const isComputerHazardContext = service === "machinecare" ||
-      (service === "company" && /(?<![a-z])pc(?![a-z])|컴퓨터|노트북|모니터|충전기|전원\s*공급\s*장치|파워\s*서플라이|머신케어|machinecare/i.test(lastUserMessage));
-    if (isComputerHazardContext) {
-      const hazard = machineCarePhysicalHazardReply(lastUserMessage);
-      if (hazard) return NextResponse.json({ reply: hazard, sources: ["MachineCare 공개 안내"], service });
-    }
+    const hazard = machineCareConversationHazardReply(service as "company" | "machinecare" | "driver", lastUserMessage, userMessages.at(-2)?.content);
+    if (hazard) return NextResponse.json({ reply: hazard, sources: ["MachineCare 공개 안내"], service });
     let systemPrompt: string;
     let sources: string[] = [];
     let recommendedPlan: string | null = null;
@@ -94,7 +91,7 @@ export async function POST(req: Request) {
       const inquiry = body.inquiry ?? "pc";
       if (!isMachineCareInquiry(inquiry)) return NextResponse.json({ error: "문의 구분을 확인해 주세요." }, { status: 400 });
       const acceptingCallbacks = await callbackAvailable();
-      const guarded = machineCareGuard(lastUserMessage, inquiry, messages.filter(m => m.role === "user").length === 1, acceptingCallbacks);
+      const guarded = machineCareGuard(lastUserMessage, inquiry, userMessages.length === 1, acceptingCallbacks);
       if (guarded) return NextResponse.json({ reply: guarded, sources: ["MachineCare 공개 안내"], service });
       systemPrompt = MACHINECARE_PROMPT + "\n[현재 접수 상태]\n" + (acceptingCallbacks ? "콜백 접수 가능. 문의 양식에서 5개 필수 정보를 확인한 뒤 최종 제출합니다. 본부에서 확인 후 담당자 수동 배정. 방문 예약 확정 아님." : "콜백 접수 준비 중. 문의 안내에서 검토한 메모로 이메일을 작성하고 메일 앱에서 직접 전송합니다. 웹 접수 성공으로 안내하지 않습니다.") + "\n[현재 상담 분기]\n" + MACHINECARE_INQUIRIES[inquiry];
       sources = ["MachineCare 공개 안내"];
