@@ -17,7 +17,26 @@ PC 질문은 전원 여부, 화면/오류 메시지, 시작 시점 등을 한 �
 [MachineCare 공개 안내]
 ${knowledge.filter(k => k.id !== "partner").map(k => k.title + ": " + k.content).join("\n")}`;
 
+// Physical hazards are checked separately from broad service and data-risk keywords.
+export function machineCarePhysicalHazardReply(text: string): string | null {
+  const hazard = /타는\s*냄새|탄\s*냄새|타는\s*듯한\s*냄새|연기|불꽃|스파크/g;
+  const symptom = /^(?:가|이|는|은|도)?\s*(?:(?:계속|아직|지금|다시|갑자기)\s*)*(?:나(?:요|고|는데|서|는|왔|네요|옵니다|옵니까|와|고요|$)|났|남|납니다|난|올라|피어|보여|보이|튀|뿜|발생)/;
+  const absent = /^(?:가|이|는|은|도)?\s*(?:(?:지금|현재|이제|더\s*이상|전혀|아예|아직|별로)\s*)*(?:없|안\s*나|나(?:오)?지\s*않|안\s*보|보이지\s*않|튀지\s*않|사라졌|멈췄|그쳤)/;
+  const active = text.normalize("NFC").split(/[.!?;。！？\n]+/).some(sentence => {
+    for (const match of sentence.matchAll(hazard)) {
+      const tail = sentence.slice(match.index + match[0].length).trim();
+      if (absent.test(tail)) continue;
+      if (!tail || /^[,，]/.test(tail) || symptom.test(tail)) return true;
+    }
+    return false;
+  });
+  if (!active) return null;
+  return "기기 사용을 즉시 중단하세요. 기기를 만지거나 다시 켜서 확인하지 마세요. 연기나 불꽃이 계속되면 안전한 곳으로 대피해 119에 신고하세요. 안전을 확보한 뒤 전문 기사에게 점검을 받으세요.";
+}
+
 export function machineCareGuard(text: string, inquiry: MachineCareInquiry, first: boolean, acceptingCallbacks = false): string | null {
+  const hazardReply = machineCarePhysicalHazardReply(text);
+  if (hazardReply) return hazardReply;
   if (inquiry === "partner" || /제휴|협력|업체.*모집/.test(text)) return "사업 제휴는 /contact?service=machinecare&inquiry=partner의 전용 문의 화면에서 안내합니다. 고객 방문 지역과 제휴 모집 지역은 별개이며 거래 조건은 개별 협의합니다.";
   if (/기사.*모집/.test(text)) return "기사 모집은 현재 진행하지 않습니다. 사업 제휴 안내는 /contact?service=machinecare&inquiry=partner에서 확인할 수 있습니다.";
   if (/전화번호|전화.?걸기|콜백|전화.?상담|24시간|즉시.*연락/.test(text)) return (acceptingCallbacks ? "개인 전화번호는 공개하지 않습니다. 고객 상담 문의에서 이름·연락처·지역·연락 가능한 시간·증상 요약을 확인한 뒤 요청해 주세요. 본부가 확인 후 담당자를 배정합니다." : "개인 전화번호는 공개하지 않습니다. 콜백 접수는 준비 중입니다. 챗봇에서 증상을 정리한 뒤 이메일로 문의해 주세요.") + " 상세 주소와 기사 일정을 확인한 뒤 방문을 확정합니다. 접수만으로 예약되지 않으며 즉시 연락·24시간 상담을 약속하지 않습니다.";
