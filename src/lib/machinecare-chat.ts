@@ -19,19 +19,41 @@ ${knowledge.filter(k => k.id !== "partner").map(k => k.title + ": " + k.content)
 
 // Physical hazards are checked separately from broad service and data-risk keywords.
 export function machineCarePhysicalHazardReply(text: string): string | null {
-  const hazard = /타는\s*냄새|탄\s*냄새|타는\s*듯한\s*냄새|연기|불꽃|스파크/g;
-  const symptom = /^(?:가|이|는|은|도)?\s*(?:(?:계속|아직|지금|다시|갑자기)\s*)*(?:나(?:요|고|는데|서|는|왔|네요|옵니다|옵니까|와|고요|$)|났|남|납니다|난|올라|피어|보여|보이|튀|뿜|발생)/;
-  const absent = /^(?:가|이|는|은|도)?\s*(?:(?:지금|현재|이제|더\s*이상|전혀|아예|아직|별로)\s*)*(?:없|안\s*나|나(?:오)?지\s*않|안\s*보|보이지\s*않|튀지\s*않|사라졌|멈췄|그쳤)/;
+  const hazard = /(?:타는\s*냄새|탄\s*냄새|탄\s*내|타는\s*듯한\s*냄새|연기|불꽃|스파크)/g;
+  const positive = /^(?:(?:계속|아직|지금|다시|갑자기|많이|심하게|점점|조금|엄청|자꾸)\s*|(?:없어지|멈추|그치)지\s*않고\s*)*(?:나(?:요|고|는데|서|는|왔|네요|옵니다|옵니까|와|$)|났|남|납니다|난|올라|피어|보여|보이|튀|뿜|발생|심해)/;
+  const negative = /^(?:(?:지금|현재|이제|더\s*이상|전혀|아예|아직|별로|많이|심하게|계속)\s*)*(?:없(?:$|[ ,]|어(?!지)|다|습니다|는데|네요|고|는|었)|안\s*(?:나|보|튀)|(?:나(?:오)?|보이|튀|발생하)지(?:는|도)?\s*않|(?:나(?:오)?는|보이는|튀는)\s*(?:건|것은|게|것이)\s*아니)/;
   const active = text.normalize("NFC").split(/[.!?;。！？\n]+/).some(sentence => {
     for (const match of sentence.matchAll(hazard)) {
-      const tail = sentence.slice(match.index + match[0].length).trim();
-      if (absent.test(tail)) continue;
-      if (!tail || /^[,，]/.test(tail) || symptom.test(tail)) return true;
+      const before = sentence.slice(0, match.index);
+      if (match[0] === "연기" && /(?:출장|방문|예약|일정|수리)(?:을|를|이|가)?\s*$/.test(before)) continue;
+      const raw = sentence.slice(match.index + match[0].length).trim();
+      const tail = raw.replace(/^(?:가|이|는|은|도)(?=\s|없|나|튀|보|발생)/, "").trim();
+      if (negative.test(tail)) continue;
+      if (!tail || /^[,，]/.test(tail) || positive.test(tail)) return true;
     }
     return false;
   });
   if (!active) return null;
   return "기기 사용을 즉시 중단하세요. 기기를 만지거나 다시 켜서 확인하지 마세요. 연기나 불꽃이 계속되면 안전한 곳으로 대피해 119에 신고하세요. 안전을 확보한 뒤 전문 기사에게 점검을 받으세요.";
+}
+
+export function machineCareConversationHazardReply(
+  service: "company" | "machinecare" | "driver",
+  current: string,
+  previous?: string,
+): string | null {
+  if (service === "driver") return null;
+  const device = /(?<![a-z])(?:pc|macbook|laptop)(?![a-z])|컴퓨터|노트북|데스크톱|맥북|맥\s*미니|아이맥|모니터|충전기|어댑터|전원\s*공급\s*장치|파워\s*서플라이|머신케어|machinecare/i;
+  if (service === "machinecare" || device.test(current)) {
+    const immediate = machineCarePhysicalHazardReply(current);
+    if (immediate) return immediate;
+  }
+  if (!previous || (service === "company" && !device.test(previous))) return null;
+  const routineFollowup = /다운\s*로드|내려\s*받|무료.*점검|자가\s*점검|출장|요금|비용|가격|콜백|예약|(?:다시\s*)?켜(?:도|볼|야)|사용해도|설치해도/;
+  const differentDevice = /(?:다른|별개(?:의)?|별도의|새로\s*산|새)\s*(?:기기|제품|장치|PC|컴퓨터|노트북|데스크톱|맥북|모니터|충전기)/i;
+  const clearedByProfessional = /(?:전문\s*기사|수리\s*기사|서비스\s*센터|수리점|기사님)[^.!?]{0,36}(?:사용해도\s*된다고|정상이라고|문제\s*없다고)\s*확인(?:했|받았|해\s*줬)/;
+  if (!routineFollowup.test(current) || differentDevice.test(current) || clearedByProfessional.test(current)) return null;
+  return machineCarePhysicalHazardReply(previous);
 }
 
 export function machineCareGuard(text: string, inquiry: MachineCareInquiry, first: boolean, acceptingCallbacks = false): string | null {
@@ -57,7 +79,7 @@ export function machineCareGuard(text: string, inquiry: MachineCareInquiry, firs
   if (/자동.*수리|원격.*(수리|점검|진단)|지금.*진단|이미.*(진단|수리)/.test(text)) {
     return "홈페이지나 이 대화로 고객 PC를 실제 진단하거나 자동 수리·원격 점검하지 않습니다. 출장 PC 점검·수리 서비스를 운영하며, 상담 후 점검·조치 범위와 방문 일정을 확인합니다. PC 증상을 알려주시면 자료를 변경하지 않는 기본 확인부터 안내하겠습니다.";
   }
-  if (/랜섬웨어|해킹|침수|연기|타는.?냄새|감전|분해|자료.*(손실|삭제)|포맷|보안.*해제/.test(text)) {
+  if (/랜섬웨어|해킹|침수|감전|분해|자료.*(손실|삭제)|포맷|보안.*해제/.test(text)) {
     return "데이터 손실·보안 사고 또는 전기적 위험이 우려되는 경우에는 포맷·자료 삭제·보안 해제·직접 분해를 진행하지 말고 전문 기사와 먼저 상담해 주세요. 안전에 문제가 있으면 사용을 중단하고 현장 전문가의 도움을 받으세요. 온라인 문의 또는 이메일로 상담해 주세요. 문의만으로 방문이 확정되지 않습니다.";
   }
   if (first && Object.values(MACHINECARE_INQUIRIES).includes(text as typeof MACHINECARE_INQUIRIES[MachineCareInquiry])) {
