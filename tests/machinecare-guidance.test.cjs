@@ -37,3 +37,32 @@ test("intake and AI PC answers retain consent, uncertainty and separate service 
   const aiPc = machineCareGuard("AI PC 지원", "pc", false, true);
   for (const text of ["준비", "실제 기기 검증", "별개"]) assert.ok(aiPc.includes(text));
 });
+
+test("physical risk takes precedence over routine routes", () => {
+  for (const question of [
+    "PC에서 타는 냄새가 나요",
+    "PC에서 타는 냄새가 나요. 무료 점검을 내려받으면 되나요?",
+    "PC에서 연기가 나는데 출장 요금은 얼마인가요?",
+    "노트북에서 탄 냄새가 나고 콜백 신청을 하고 싶어요",
+    "AI PC 전원에서 스파크가 튀어요",
+    "연기는 없는데 타는 냄새가 납니다. 다운로드할까요?",
+    "아까 연기가 났는데 지금은 안 나요. 무료 점검을 받아도 되나요?",
+  ]) {
+    const answer = machineCareGuard(question, "pc", false, true);
+    assert.match(answer, /^기기 사용을 즉시 중단하세요/, question);
+    assert.doesNotMatch(answer, /다운로드|\/machinecare\/visit|콜백 접수/, question);
+  }
+  assert.match(machineCareGuard("PC에서 연기가 나요", "partner", false), /^기기 사용을 즉시 중단하세요/);
+});
+
+test("routine downloads and fees remain available when no hazard is reported", () => {
+  for (const question of [
+    "무료 점검을 다운로드하고 싶어요",
+    "연기는 안 나요. 무료 점검을 다운로드하고 싶어요",
+    "예전 점검 기록의 연기 항목은 문제없음으로 나와요. 다운로드는 어디서 하나요?",
+  ]) {
+    assert.match(machineCareGuard(question, "pc", false), /Windows 11 x64/, question);
+  }
+  assert.match(machineCareGuard("출장 요금은 얼마인가요?", "pc", false), /\/machinecare\/visit/);
+  assert.match(machineCareGuard("출장 연기 때문에 요금이 바뀌나요?", "pc", false), /\/machinecare\/visit/);
+});

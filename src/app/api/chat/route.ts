@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { classifyIntent, getRecommendation, retrieveContext, Intent, retrieveDriverContext } from "@/lib/rag/retriever";
 import { callbackAvailable } from "@/lib/machinecare-callback-store";
-import { MACHINECARE_PROMPT, machineCareGuard } from "@/lib/machinecare-chat";
+import { MACHINECARE_PROMPT, machineCareGuard, machineCarePhysicalHazardReply } from "@/lib/machinecare-chat";
 import { isMachineCareInquiry, MACHINECARE_INQUIRIES } from "@/lib/machinecare";
 
 const DRIVER_SYSTEM_PROMPT = `당신은 QAgent Driver Hub의 공식 안내 도우미입니다.
@@ -81,6 +81,12 @@ export async function POST(req: Request) {
     }
     const lastUserMessage = messages.findLast(m => m.role === "user")?.content.trim();
     if (!lastUserMessage) return NextResponse.json({ error: "질문을 입력해 주세요." }, { status: 400 });
+    const isComputerHazardContext = service === "machinecare" ||
+      (service === "company" && /(?<![a-z])pc(?![a-z])|컴퓨터|노트북|모니터|충전기|전원\s*공급\s*장치|파워\s*서플라이|머신케어|machinecare/i.test(lastUserMessage));
+    if (isComputerHazardContext) {
+      const hazard = machineCarePhysicalHazardReply(lastUserMessage);
+      if (hazard) return NextResponse.json({ reply: hazard, sources: ["MachineCare 공개 안내"], service });
+    }
     let systemPrompt: string;
     let sources: string[] = [];
     let recommendedPlan: string | null = null;
