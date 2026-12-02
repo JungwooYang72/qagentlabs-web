@@ -35,6 +35,7 @@ export default function MachineCareManualPage() {
         <ol className="mt-4 list-decimal space-y-3 break-keep pl-5 leading-relaxed">
           <li><strong>ZIP 전체 압축 풀기</strong>. 압축을 푼 폴더에 실행 파일과 함께 풀린 파일을 모두 두세요.</li>
           <li>그 폴더에서 <code className="inline-block max-w-full break-all text-sm font-semibold">{MACHINECARE_FREE.executable}</code>를 두 번 클릭합니다.</li>
+          <li>처음 실행할 때 이용약관을 확인하고 <strong>동의하고 시작</strong>을 누릅니다.</li>
           <li><strong>내 PC 점검 시작</strong>을 누릅니다. 일부 항목을 읽는 데 시간이 걸릴 수 있습니다.</li>
         </ol>
         <p className="mt-4 break-keep leading-relaxed text-muted-foreground">일반 Windows 사용자 계정에서 회원가입 없이 이용할 수 있습니다.</p>
