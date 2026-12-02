@@ -1,4 +1,4 @@
-const version = "0.1.0-free.2";
+const version = "0.1.0-free.3";
 const filename = `QAgent-MachineCare-Free-${version}-win-x64.zip`;
 
 export const MACHINECARE_FREE = {

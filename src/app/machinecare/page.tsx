@@ -106,6 +106,7 @@ export default async function MachineCarePage() {
             <ol className="mt-3 list-decimal space-y-2 break-keep pl-5 leading-relaxed">
               <li>다운로드한 ZIP 파일의 압축을 모두 풉니다.</li>
               <li>압축을 푼 폴더에서 <code className="inline-block max-w-full break-all text-sm font-semibold">{MACHINECARE_FREE.executable}</code>를 실행합니다.</li>
+              <li>처음 실행할 때 이용약관을 확인하고 <strong>동의하고 시작</strong>을 누릅니다.</li>
               <li><strong>내 PC 점검 시작</strong>을 누르고 점검 결과를 확인합니다.</li>
             </ol>
           </div>
