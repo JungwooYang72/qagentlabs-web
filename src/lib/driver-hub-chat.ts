@@ -1,7 +1,7 @@
 import { driverHubReleaseState } from "./driver-hub-release";
 
 const named = /driver\s*hub|드라이버\s*허브|큐에이전트\s*드라이버|qagent\s*driver|대리기사|콜마너/i;
-const related = /무료|입금|신청|언제|기간|이용권|승인|기기|권한|마커|카카오|티맵|접근성|수락|설치|업데이트|버전|심사|요금|결제|참여|회원|문의|환불|삭제|오류|콜\s*판정|\b45[0-9]\b/;
+const related = /무료|오프라인|날짜|기한|만료|유료|입금|신청|언제|기간|이용권|승인|기기|권한|마커|카카오|티맵|접근성|수락|설치|업데이트|버전|심사|요금|결제|참여|회원|문의|환불|삭제|오류|콜\s*판정|\b45[0-9]\b/;
 
 export function driverHubAnswer(service: string, question: string, previous = "") {
   if (service !== "driver" && !(service === "company" &&
@@ -11,7 +11,7 @@ export function driverHubAnswer(service: string, question: string, previous = ""
   const lines = [
     `Driver Hub의 현재 Google Play 공개 버전은 ${r.publicVersion}입니다.` +
       (r.pending ? ` ${r.submittedVersion}은 심사 중이며 현재 공개 버전에는 포함되지 않습니다.` : ""),
-    `한국시간 ${r.freeEndKst}까지 별도 신청이나 입금 없이 무료입니다. 자동 결제되지 않습니다. 각 플랫폼 이용료는 별도입니다. 이후 요금은 미정입니다.`,
+    `${r.freeHeadline} 별도 신청이나 입금 없이 이용합니다. ${r.freeNotice} 각 플랫폼 이용료는 별도입니다.`,
   ];
   if (/수락|마커|기능|판정|변경|업데이트/.test(question)) {
     lines.push(r.currentNotes.join(" "), r.useNotice, "배정이나 수입을 보장하지 않습니다.");
@@ -20,7 +20,9 @@ export function driverHubAnswer(service: string, question: string, previous = ""
     lines.push(`Google Play에서 설치한 뒤 접근성 및 다른 앱 위에 표시 권한을 확인하세요. 설정에서 ${r.supportedApps.join("·")}를 선택합니다. ${r.playUrl}`);
   }
   if (/참여|회원|가입|신청|모집/.test(question)) lines.push(r.participationNotice);
-  if (/승인|기기|만료|이용권|입금|오류|환불|삭제|문의/.test(question)) {
+  if (/기한|기간|날짜|만료|오프라인|새로고침/.test(question)) lines.push(r.renewalNotice, "오프라인에서 승인 기한이 지나면 이용이 제한될 수 있습니다.");
+  if (/유료|환불|기존 이용권/.test(question)) lines.push("기존 유료 이용권의 계약 기간과 환불 기준은 유지됩니다.");
+  if (/승인|기기|만료|오프라인|이용권|입금|오류|환불|삭제|문의/.test(question)) {
     lines.push(r.refreshNotice, `기존 이용권·환불·삭제 문의는 ${r.supportEmail}로 보내 주세요. 상담창이나 공개 댓글에 개인정보나 기기 승인 코드를 입력하지 마세요.`);
   }
   lines.push("설치·사용법과 공지 https://www.qagentlabs.com/driver-hub");

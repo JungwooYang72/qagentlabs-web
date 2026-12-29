@@ -238,7 +238,7 @@ export default function Home() {
                 </p>
                 <div className="space-y-2 text-sm text-muted-foreground">
                   <div className="flex items-center">
-                    <div className="h-1.5 w-1.5 rounded-full bg-border mr-2" /> <span>{driver.freeEndKst}까지 무료 (한국시간)</span>
+                    <div className="h-1.5 w-1.5 rounded-full bg-border mr-2" /> <span>현재 무료 · {driver.freeNotice}</span>
                   </div>
                   <div className="flex items-center">
                     <div className="h-1.5 w-1.5 rounded-full bg-border mr-2" /> <span>Google Play 공개 버전 {driver.publicVersion}</span>

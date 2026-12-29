@@ -24,8 +24,9 @@ const steps = [
 
 const faqs = [
   ["전에 받은 신청 링크로 입금해야 하나요?", "아니요. 예전 유료 신청서나 승인코드 제출 안내가 보여도 무료 이용에 제출이나 입금이 필요하지 않습니다. 앱에서 승인 상태를 새로고침하세요."],
-  ["언제까지 무료이며, 이후 자동 결제되나요?", `한국시간 ${release.freeEndKst}까지 무료입니다. 자동 결제되지 않습니다. 연장 여부와 이후 요금은 정해지면 이 페이지에 안내합니다. 각 플랫폼 자체 이용료는 별도입니다.`],
-  ["기존 이용권은 어떻게 되나요?", "무료 기간이 끝나도 남아 있는 개별 이용권은 해당 승인 조건과 만료일이 적용됩니다. 무료 혜택으로 기존 이용권 기간이 연장되지는 않습니다. 개별 이용 제한도 그대로 유지됩니다."],
+  ["언제까지 무료이며, 이후 자동 결제되나요?", `${release.freeHeadline} 무료 종료일은 정해지지 않았습니다. ${release.freeNotice} 각 플랫폼 자체 이용료는 별도입니다.`],
+  ["앱에 이용 기간이나 만료 안내가 보이면 어떻게 하나요?", `${release.renewalNotice} 이전 안내가 남아 있거나 오프라인에서 기한이 지나면 사용이 제한될 수 있습니다. ${release.refreshNotice}`],
+  ["기존 유료 이용권과 환불 기준은 바뀌나요?", "기존 이용권의 계약 기간과 환불 기준은 그대로 유지됩니다. 기기에 표시되는 무료 승인 기간이 기존 계약 기간을 변경하지 않습니다. 기존 결제·환불 문의는 지원 이메일로 보내 주세요."],
   ["휴대폰을 바꾸거나 앱을 다시 설치했다면요?", "설치 식별자가 달라질 수 있습니다. 새 기기에서 승인 상태를 새로고침한 뒤 기존 이용 기간이 다르게 보이면 지원 이메일로 문의해 주세요. 중복으로 입금하지 마세요."],
   ["콜을 자동으로 수락하거나 수입을 보장하나요?", `${release.useNotice} 배정이나 수입은 보장하지 않습니다.`],
   [`버전 ${release.submittedVersion}의 새 기능을 지금 쓸 수 있나요?`, release.pending
@@ -64,9 +65,9 @@ export default function DriverHubPage() {
         <p className="mx-auto mt-4 max-w-xl">{release.supportedApps.join("·")}의 콜 정보를 분석해 요금과 거리 등 조건에 맞는 콜을 표시합니다.</p>
         <div className="mx-auto mt-6 max-w-2xl rounded-2xl border border-blue-500/30 bg-blue-950/30 p-5">
           <p className="text-lg font-bold text-white md:text-xl">{release.freeHeadline}</p>
-          <p className="mt-2 font-semibold text-blue-200">무료 이용 종료 · {release.freeEndKst} (한국시간)</p>
-          <p className="mt-2 text-sm">신규·기존 기사님 모두 별도 신청서나 입금 없이 이용합니다. 자동 결제되지 않습니다.</p>
-          <p className="mt-1 text-sm text-slate-400">각 플랫폼의 자체 이용료는 별도입니다. 이후 연장 여부와 요금은 미정입니다.</p>
+          <p className="mt-2 font-semibold text-blue-200">{release.freeNotice}</p>
+          <p className="mt-2 text-sm">신규·기존 기사님 모두 별도 신청서나 입금 없이 이용합니다.</p>
+          <p className="mt-1 text-sm text-slate-400">각 플랫폼의 자체 이용료는 별도입니다.</p>
         </div>
         <div className="mt-6 grid gap-3 sm:flex sm:justify-center">
           <InstallButton />
@@ -81,7 +82,8 @@ export default function DriverHubPage() {
     <div className="mx-auto max-w-5xl px-5 md:px-8">
       <Section id="notice" title="최신 운영 공지">
         <div className="rounded-2xl border border-blue-500/25 bg-blue-950/20 p-5">
-          <p className="font-bold text-white">현재 Google Play 공개 버전 {release.publicVersion} · {release.freeEndKst}까지 무료 (한국시간)</p>
+          <p className="font-bold text-white">현재 Google Play 공개 버전 {release.publicVersion} · {release.freeHeadline}</p>
+          <p className="mt-2">{release.freeNotice}</p>
           <p className="mt-2">이전 신청서나 입금 안내를 받으셨나요? 무료 이용에는 가입·승인코드 제출·입금이 필요 없습니다. {release.refreshNotice}</p>
           <p className="mt-3"><a className={link} href="#support">승인 대기·만료·기기 변경 문의</a></p>
           {release.pending && <p className="mt-3 text-amber-200">버전 {release.submittedVersion}은 아직 심사 중입니다. <a href="#updates" className="underline">공개 전 변경사항 보기</a></p>}
@@ -124,7 +126,8 @@ export default function DriverHubPage() {
       </div>
 
       <Section id="support" title="이용권과 기존 고객 지원">
-        <p>{release.refreshNotice} ‘승인 대기 중’이나 만료가 계속되거나 기기 변경 후 기존 이용권이 보이지 않으면 이메일로 문의해 주세요. 개별 이용 제한은 무료 기간에도 유지됩니다.</p>
+        <p>{release.renewalNotice} 오프라인에서 기한이 지나면 이용이 제한될 수 있습니다. 운행 전에 확인해 주세요.</p>
+        <p className="mt-4">{release.refreshNotice} ‘승인 대기 중’이나 만료가 계속되거나 기기 변경 후 기존 이용권이 보이지 않으면 이메일로 문의해 주세요. 개별 이용 제한은 무료 제공 중에도 유지됩니다.</p>
         <p className="mt-4">앱 버전, 휴대폰 기종과 증상을 알려 주세요. 화면 첨부는 선택입니다. 손님 정보, 주소, 연락처와 기기 승인 코드는 가려 주세요. 카페 댓글에는 개인정보를 남기지 마세요.</p>
         <p className="my-4"><a className={`${link} break-all`} href={mail}>{release.supportEmail}</a></p>
         <nav aria-label="기존 고객 안내" className="flex flex-wrap gap-x-5 gap-y-2">

@@ -1,13 +1,22 @@
 import { createClient } from "@vercel/kv";
 import { NextResponse } from "next/server";
+import { freeHeadline, freeNotice } from "@/content/driver-hub.json";
 
 const VALID_PLANS = new Set(["BASIC", "STANDARD", "PRO_PLUS", "PREMIUM", "VIP", "MASTER"]);
 
-// 전체 대리기사 대상. 449는 버전 정보를 보내지 않으므로 버전이나 설치일로 제한하지 않는다.
-// 마지막 야간 운행은 1월 31일이다. 앱의 만료일 비교가 <= 이므로 정오 직전 초까지 부여한다.
-const FREE_THROUGH_KST = "2027-02-01T11:59:59+09:00";
-const FREE_END_MS = Date.parse(FREE_THROUGH_KST) + 1000;
-const FREE_NOTICE = "1월 31일 야간 운행까지 무료입니다. 2월 1일 낮 12시에 종료되며 자동 결제되지 않습니다.";
+// The free policy has no scheduled end. Release clients require a positive
+// expiry for offline use. Refresh the device grant on every successful lookup.
+const DAY_MS = 86_400_000;
+const KST_NOON_UTC_MS = 3 * 3_600_000;
+const OFFLINE_DAYS = 45;
+const FREE_NOTICE = `${freeHeadline} ${freeNotice} 표시된 날짜는 승인 정보의 갱신 기한입니다. 만료 전 승인 상태를 새로고침하세요.`;
+
+function renewalTime(now: number) {
+  // First Korean noon at least 45 days away. Never expire mid-shift.
+  const day = Math.ceil((now - KST_NOON_UTC_MS) / DAY_MS) + OFFLINE_DAYS;
+  const date = new Date(day * DAY_MS).toISOString().slice(0, 10);
+  return `${date}T12:00:00+09:00`;
+}
 
 type DriverPlan = "BASIC" | "STANDARD" | "PRO_PLUS" | "PREMIUM" | "VIP" | "MASTER";
 
@@ -21,29 +30,24 @@ type EntitlementRecord = {
   serverMessage: string;
 };
 
-function applyRecruitmentPeriod(installId: string, record: EntitlementRecord, now: number): EntitlementRecord {
+function applyFreeAccess(installId: string, record: EntitlementRecord, now: number): EntitlementRecord {
   if (record.isBlocked) return record;
 
-  const individualEnd = Date.parse(record.expiresAt);
-  const valid = record.approved && Number.isFinite(individualEnd);
-  if (now >= FREE_END_MS) {
-    // 무료 혜택만 종료한다. 별도로 승인한 이용권과 그 유예 시간은 기존 조건대로 적용한다.
-    if (valid && now <= individualEnd + record.graceHours * 3_600_000) return record;
-    return {
-      ...defaultEntitlement(installId),
-      expiresAt: FREE_THROUGH_KST,
-      serverMessage: "무료 이용 기간이 끝났습니다. 자동 결제되지 않았습니다.",
-    };
+  const expiresAt = renewalTime(now);
+  const paidEnd = Date.parse(record.expiresAt);
+  const paidThrough = paidEnd + record.graceHours * 3_600_000;
+  if (record.approved && Number.isFinite(paidEnd) && paidEnd > 0 && now <= paidThrough) {
+    // Preserve higher tiers, including their contractual grace, and longer
+    // equal-tier coverage. Never write the free overlay back to the paid record.
+    if (["PREMIUM", "VIP", "MASTER"].includes(record.plan)) return record;
+    if (record.plan === "PRO_PLUS" && paidThrough >= Date.parse(expiresAt)) return record;
   }
 
-  // 개인 상위 이용권을 연장하거나 낮추지 않고, 무료 혜택을 개인 만료일까지 늘리지 않는다.
-  if (valid && now <= individualEnd && ["PREMIUM", "VIP", "MASTER"].includes(record.plan)) return record;
-  if (valid && individualEnd >= FREE_END_MS && record.plan === "PRO_PLUS") return record;
   return {
     installId,
     approved: true,
     plan: "PRO_PLUS",
-    expiresAt: FREE_THROUGH_KST,
+    expiresAt,
     isBlocked: false,
     graceHours: 0,
     serverMessage: FREE_NOTICE,
@@ -125,7 +129,7 @@ export async function GET(req: Request) {
     const kv = getKvClient();
     const saved = await kv.get<EntitlementRecord>(entitlementKey(installId));
     const record = normalizeEntitlement(saved, installId);
-    return NextResponse.json(applyRecruitmentPeriod(installId, record, Date.now()), {
+    return NextResponse.json(applyFreeAccess(installId, record, Date.now()), {
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (error) {

@@ -29,15 +29,15 @@ test('변경 내역이 없는 버전은 배포용 공지를 생성하지 않는�
   assert.throws(() => renderDriverHubNotices({ ...data, publicVersion: 451, submittedVersion: 451 }));
 });
 
-test('배포 원본의 무료 종료 시각과 운영 이용권 경계를 대조한다', async () => {
-  const api = await readFile(new URL('../src/app/api/driver-hub/entitlement/route.ts', import.meta.url), 'utf8');
-  const through = api.match(/const FREE_THROUGH_KST = "([^"]+)"/)[1];
-  const end = new Date(Date.parse(through) + 1000 + 9 * 3600000);
-  assert.equal(end.getUTCHours(), 12);
-  assert.equal(end.getUTCMinutes() + end.getUTCSeconds(), 0);
-  assert.equal(source.freeEndKst, `${end.getUTCFullYear()}년 ${end.getUTCMonth()+1}월 ${end.getUTCDate()}일 낮 12시`);
-  const { cafe } = renderDriverHubNotices(source);
-  assert.ok(cafe.includes(source.freeEndKst));
+test('무료 안내에 날짜나 영구 무료 약속을 넣지 않는다', () => {
+  const { site, cafe } = renderDriverHubNotices(source);
+  for (const notice of [site, cafe]) {
+    assert.match(notice, /현재 무료/);
+    assert.match(notice, /유료 전환 시 공식 사이트에 사전 공지/);
+    assert.match(notice, /자동 결제되지 않습니다/);
+    assert.match(notice, /승인 정보의 유효 기한/);
+    assert.doesNotMatch(notice, /1월 31일|2월 1일|2027-02-01|영구 무료|평생 무료|undefined/);
+  }
   assert.match(cafe, /각 플랫폼 이용료는 별도/);
   assert.doesNotMatch(cafe, /forms\.gle|docs\.google|계좌번호/);
 });

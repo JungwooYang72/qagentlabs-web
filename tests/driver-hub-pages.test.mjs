@@ -40,6 +40,13 @@ for (const v of [449, 450]) {
     assert.ok(privacy.includes("설치 식별자"));
     assert.ok(reply.includes("공개 버전은 " + v));
     assert.ok(reply.includes(data.supportEmail));
+    for (const text of [html, privacy, meta.description, reply]) {
+      assert.ok(text.includes(data.freeHeadline));
+      assert.ok(text.includes(data.freeNotice));
+      assert.doesNotMatch(text, /1월 31일|2월 1일|2027-02-01|영구 무료|평생 무료/);
+    }
+    assert.match(driverHubAnswer("company", "오프라인에서 만료되나요?", "Driver Hub"), /승인 정보의 유효 기한/);
+    assert.match(driverHubAnswer("driver", "유료 이용권 환불"), /계약 기간과 환불 기준/);
     assert.equal(driverHubAnswer("machinecare", "Driver Hub"), null);
     assert.equal(driverHubAnswer("company", "일반 문의"), null);
     assert.ok(driverHubAnswer("company", "입금할까요?", "Driver Hub").includes("입금 없이"));

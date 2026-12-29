@@ -27,7 +27,7 @@ export default function PrivacyPage() {
             <li>MachineCare 고객 문의: 이름·연락처·지역·연락 가능한 시간·증상 요약을 접수 확인·담당자 배정·상담 연락에 사용하며, 온라인 접수 기록은 접수일로부터 90일 후 자동 삭제합니다.</li>
             <li>MachineCare 제휴 문의: 업체명·담당자·연락처·소재지·협력 분야·공급 및 수리 범위·배송 및 입고 가능 여부를 제휴 상담에 사용하며, 온라인 기록은 접수일로부터 90일 후 자동 삭제합니다.</li>
             <li>웹 챗봇: Driver Hub 공식 안내로 바로 답하는 경우에는 해당 답변에 외부 API를 사용하지 않습니다. 이후 다른 질문에 답변을 생성할 때에는 이전 질문을 포함한 현재 상담 대화가 DeepSeek API에 전달될 수 있으므로 연락처·고객 문서·비밀번호·복구 키를 입력하지 마세요.</li>
-            <li>일반 홈페이지 문의와 과거 Driver Hub 베타·유료 이용 신청 및 오류 문의: 제출 당시 양식에 표시한 항목을 접수 확인·이용권 관리·문의 응대에 사용합니다. 현재 Driver Hub 무료 이용에는 별도 신청이 필요하지 않으며, QAgent Driver 참여 신청도 이 사이트에서 아직 받지 않습니다. 기존 Google Forms/Sheets 처리 경로는 아래에서 구분해 안내합니다.</li>
+            <li>일반 홈페이지 문의와 과거 Driver Hub 베타·유료 이용 신청 및 오류 문의: 제출 당시 양식에 표시한 항목을 접수 확인·이용권 관리·문의 응대에 사용합니다. {driver.freeHeadline} {driver.freeNotice} 무료 이용에는 별도 신청이 필요하지 않으며, QAgent Driver 참여 신청도 이 사이트에서 아직 받지 않습니다. 기존 Google Forms/Sheets 처리 경로는 아래에서 구분해 안내합니다.</li>
             <li>개인정보 열람·정정·삭제·처리정지 요청: <a href={"mailto:" + COMPANY.email} className="underline">{COMPANY.email}</a> 또는 고객센터 <a href={COMPANY.phoneHref} className="underline">{COMPANY.phone}</a>. 본인 확인 후 관계 법령에 따라 처리합니다.</li>
           </ul>
           <p>이 방침 링크가 있다는 사실만으로 결제정보를 수집하거나 카드결제가 개통되는 것은 아닙니다. 온라인 결제 서비스가 추가되면 실제 처리 항목·수탁자·보유기간 등을 안내하고 필요한 절차를 거친 뒤 적용합니다.</p>
@@ -87,7 +87,7 @@ export default function PrivacyPage() {
                 <strong>기기 승인 코드</strong>(설치 식별자) — 전화번호·IMEI·Android ID는 아닙니다. 단독으로는 이용자 이름을 담지 않지만 과거 신청 정보와 함께 제출된 경우 해당 신청·기기를 구분하는 데 사용될 수 있습니다.
               </li>
               <li>
-                이 코드를 통해 <strong>사용 권한(승인) 상태·만료일 등 운영 관리 정보</strong>를 서버와 확인합니다.
+                이 코드를 통해 <strong>사용 권한(승인) 상태·만료일 등 운영 관리 정보</strong>를 서버와 확인합니다. {driver.renewalNotice}
               </li>
               <li>
                 이용권 확인 요청에는 설치 식별자가 포함됩니다. 버전 450{driver.publicVersion < 450 ? ' (심사 중)' : ''}부터는 앱 버전도 함께 보냅니다. 콜 내용·위치·손님 정보는 전송하지 않습니다.
