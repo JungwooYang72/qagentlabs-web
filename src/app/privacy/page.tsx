@@ -16,7 +16,7 @@ export default function PrivacyPage() {
           개인정보 처리방침
         </h1>
 
-        <p className="mb-6 text-sm text-muted-foreground">웹사이트 안내 개정일: {POLICY_EFFECTIVE_DATE}</p>
+        <p className="mb-6 text-sm text-muted-foreground">웹사이트 안내 개정일: {POLICY_EFFECTIVE_DATE} · Driver Hub 신청 안내 개정일: 2026-12-29</p>
         <p className="mb-6 leading-8 text-muted-foreground">{COMPANY.legalName}(대표 {COMPANY.representative}, 이하 &quot;운영자&quot;)는 QAgentLabs 웹사이트 상담, MachineCare 온라인 문의와 Driver Hub 이용 과정에서 처리하는 개인정보의 항목·목적·보유기간 및 권리행사 방법을 안내합니다. 웹사이트 문의와 앱 내부 처리는 아래 각 항목의 범위를 구분해 확인해 주세요.</p>
         <nav aria-label="약관 및 정책" className="mb-8 flex flex-wrap gap-x-6 gap-y-3 text-sm underline underline-offset-4"><Link href="/terms">이용약관</Link><Link href="/privacy">개인정보처리방침</Link><Link href="/refund">취소·환불정책</Link></nav>
 
@@ -25,7 +25,7 @@ export default function PrivacyPage() {
             <li>MachineCare 고객 문의: 이름·연락처·지역·연락 가능한 시간·증상 요약을 접수 확인·담당자 배정·상담 연락에 사용하며, 온라인 접수 기록은 접수일로부터 90일 후 자동 삭제합니다.</li>
             <li>MachineCare 제휴 문의: 업체명·담당자·연락처·소재지·협력 분야·공급 및 수리 범위·배송 및 입고 가능 여부를 제휴 상담에 사용하며, 온라인 기록은 접수일로부터 90일 후 자동 삭제합니다.</li>
             <li>웹 챗봇: 이용자가 입력한 질문과 현재 상담 대화를 답변 생성에 사용합니다. 상담 대화는 회사 서버를 거쳐 DeepSeek API에 전달되므로 연락처·고객 문서·비밀번호·복구 키를 입력하지 마세요.</li>
-            <li>기타 홈페이지·Driver Hub 신청 및 오류 문의: 각 양식에 표시한 필수·선택 항목을 신청 확인·사용 권한 처리·문의 응대에 사용합니다. Google Forms/Sheets 연동 및 이메일 전달 범위는 아래 처리 위탁 안내를 함께 확인해 주세요.</li>
+            <li>일반 홈페이지 문의와 과거 Driver Hub 베타·유료 이용 신청 및 오류 문의: 제출 당시 양식에 표시한 항목을 접수 확인·이용권 관리·문의 응대에 사용합니다. 현재 Driver Hub 무료 이용에는 별도 신청이 필요하지 않으며, QAgent Driver 참여 신청도 이 사이트에서 아직 받지 않습니다. 기존 Google Forms/Sheets 처리 경로는 아래에서 구분해 안내합니다.</li>
             <li>개인정보 열람·정정·삭제·처리정지 요청: <a href={"mailto:" + COMPANY.email} className="underline">{COMPANY.email}</a> 또는 고객센터 <a href={COMPANY.phoneHref} className="underline">{COMPANY.phone}</a>. 본인 확인 후 관계 법령에 따라 처리합니다.</li>
           </ul>
           <p>이 방침 링크가 있다는 사실만으로 결제정보를 수집하거나 카드결제가 개통되는 것은 아닙니다. 온라인 결제 서비스가 추가되면 실제 처리 항목·수탁자·보유기간 등을 안내하고 필요한 절차를 거친 뒤 적용합니다.</p>
@@ -35,7 +35,7 @@ export default function PrivacyPage() {
           <p>웹 챗봇의 질문과 현재 상담 대화는 답변 생성을 위해 회사 서버를 거쳐 기존 DeepSeek API에 전달됩니다. 대화는 브라우저 메모리에 유지되며 다른 서비스 상담으로 전환하면 이전 대화를 전달하지 않습니다. 비밀번호나 개인 문서는 입력하지 마세요.</p>
           <p>MachineCare 콜백은 접수 보관과 본부 조회·알림 경로가 확인된 환경에서만 제공합니다. 이름·연락처·지역·연락 가능한 시간·증상 요약을 접수 확인, 담당자 수동 배정과 상담 연락에 사용하며, 사용자가 수집 안내에 동의하고 최종 제출한 경우에만 저장합니다. 접수 데이터는 Vercel 서버를 거쳐 별도 MachineCare 저장 영역(Upstash Redis)에 접수일로부터 90일간 보관한 뒤 자동 삭제합니다. 본부 알림은 Resend로 접수번호와 비공개 조회 경로만 보내며 고객 정보를 메일에 첨부하지 않습니다. 반복 요청 제한을 위해 원문 IP 대신 비밀값으로 해시한 식별자를 1시간 보관합니다. 동의를 거부하면 콜백 접수를 이용할 수 없으며 이메일 문의는 계속 이용할 수 있습니다. 접수가 불가능한 상태에서는 웹 제출을 받지 않습니다. 사용자가 검토한 상담 메모는 문의 안내로 이동하는 동안 브라우저 세션 저장소를 사용하고 양식에 불러온 뒤 삭제합니다. 이메일 작성 버튼은 메모를 사용자의 메일 앱에 전달하며, 사용자가 직접 메일을 보내야 회사에 전달됩니다. 전체 대화와 연락처를 자동 전송하지 않습니다. 이메일 상담 내용은 문의 응대에 사용합니다.</p>
           <p>MachineCare 협력업체 문의는 고객 증상 상담과 구분합니다. 업체명·담당자·연락처·소재지·협력 분야·공급 품목 또는 수리·복구 범위·배송 및 입고 가능 여부를 본부 접수 확인과 협력 상담에 사용합니다. 사용자가 수집 안내에 동의하고 최종 제출한 경우에만 Vercel 서버를 거쳐 별도 MachineCare 저장 영역(Upstash Redis)에 저장하며 접수일로부터 90일 후 자동 삭제합니다. 본부 알림은 Resend로 문의 유형·접수번호·비공개 조회 경로를 보내고 입력한 연락처와 상세 내용은 첨부하지 않습니다. 본부 확인 기록도 같은 기간 보관합니다. 온라인 접수가 불가능할 때 이메일 작성 버튼은 검토한 내용을 사용자의 메일 앱에 전달하며, 사용자가 직접 전송해야 회사에 전달됩니다.</p>
-          <p>개인정보 처리·삭제 관련 요청은 harrison.park@qagentlabs.com으로 문의해 주세요. 아래 Driver Hub 안내는 기존 앱의 처리 범위입니다.</p>
+          <p>개인정보 처리·삭제 관련 요청은 harrison.park@qagentlabs.com으로 문의해 주세요. 아래 Driver Hub 안내는 앱 이용과 과거에 제공된 신청·문의 경로를 구분합니다.</p>
         </Section>
 
         <Section title="1. 서비스의 성격">
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
               카카오T·티맵 등 대리운전 앱의 <strong>콜 화면에 표시되는 정보</strong>(예상 요금, 운행 시간, 목적지 등)를 <strong>접근성 기능을 통해 기기 안에서 분석</strong>하여, 기사님이 콜의 수익성·거리를 빠르게 판단하실 수 있도록 <strong>색상·알림으로 요약해 보여드립니다.</strong>
             </li>
             <li>
-              서비스는 정보를 <strong>요약·표시할 뿐이며, 콜을 대신 수락·거절·조작하지 않습니다.</strong> 모든 수락·거절과 운행 판단은 전적으로 기사님이 하십니다.
+              서비스는 콜 정보를 요약·표시하며, 공개 버전의 마커·큰 오버레이를 기사님이 직접 누르면 각 화면의 콜 선택·확인·수락 단계가 진행될 수 있습니다. <strong>자동수락이나 자동 연속 클릭 기능은 제공하지 않습니다.</strong> 운행 판단은 기사님이 직접 합니다.
             </li>
             <li>
               콜 화면에서 분석한 정보는 <strong>기기 안에서만 처리되며, 외부(서버)로 전송되지 않습니다.</strong>
@@ -81,7 +81,7 @@ export default function PrivacyPage() {
           <Subsection title="다) 앱 사용 시 (서버와 주고받는 정보)">
             <ul>
               <li>
-                <strong>기기 승인 코드</strong>(익명 설치 식별자) — 전화번호·IMEI·Android ID가 아니며, 특정 개인을 식별하지 않습니다. 서비스 사용 권한을 확인하기 위한 익명 코드입니다.
+                <strong>기기 승인 코드</strong>(설치 식별자) — 전화번호·IMEI·Android ID는 아닙니다. 단독으로는 이용자 이름을 담지 않지만 과거 신청 정보와 함께 제출된 경우 해당 신청·기기를 구분하는 데 사용될 수 있습니다.
               </li>
               <li>
                 이 코드를 통해 <strong>사용 권한(승인) 상태·만료일 등 운영 관리 정보</strong>를 서버와 확인합니다.
@@ -92,7 +92,8 @@ export default function PrivacyPage() {
             </ul>
           </Subsection>
 
-          <Subsection title="라) 베타 신청 시 (이용자가 직접 입력)">
+          <Subsection title="라) 과거 베타 신청 시 (이용자가 직접 입력)">
+            <p>아래 항목은 과거 베타 신청 양식의 안내입니다. 현재 Driver Hub 무료 이용 또는 QAgent Driver 참여를 위해 이 신청을 요구하지 않습니다.</p>
             <ul>
               <li>(필수) 네이버 카페 닉네임</li>
               <li>(필수) 연락 수단(카카오톡 ID 또는 이메일 중 택1)</li>
@@ -101,7 +102,11 @@ export default function PrivacyPage() {
             </ul>
           </Subsection>
 
-          <Subsection title="마) 오류 제보 시 (이용자가 직접 제출)">
+          <Subsection title="마) 과거 별도 유료 이용 신청 시 (이용자가 직접 입력)">
+            <p>이전에 제공된 별도 Google 신청 양식은 현재 무료 이용 절차가 아닙니다. 해당 양식에는 이름·휴대폰 번호·기기 승인 코드·선택한 앱·동의 여부와 신청 시각을 수집한다고 안내되어 있습니다. 과거 신청 및 결제·환불 문의는 기존 고객센터에서 계속 처리합니다.</p>
+          </Subsection>
+
+          <Subsection title="바) 오류 제보 시 (이용자가 직접 제출)">
             <ul>
               <li>플랫폼·화면 유형·기기명·Android 버전·앱 버전·증상 등</li>
               <li>
@@ -110,7 +115,7 @@ export default function PrivacyPage() {
             </ul>
           </Subsection>
 
-          <Subsection title="바) 수집하지 않는 정보">
+          <Subsection title="사) 수집하지 않는 정보">
             <ul>
               <li>주민등록번호 등 고유식별정보, 위치정보의 서버 전송, 통신사·금융 정보, 콜 화면 정보의 외부 전송, 기타 민감정보</li>
             </ul>
@@ -120,9 +125,10 @@ export default function PrivacyPage() {
         <Section title="3. 수집·이용 목적">
           <ul>
             <li>서비스 사용 권한(승인)의 확인·연장·차단 등 운영 관리</li>
-            <li>베타 참여자 식별, 설치·권한 설정 지원, 오류 대응</li>
+            <li>과거 베타·유료 신청자 확인과 기존 이용권 관리, 설치·권한 설정 지원, 오류 대응</li>
             <li>서비스 품질 개선 및 운영 공지</li>
           </ul>
+          <p>Driver Hub 무료 이용을 위한 신규 신청자 명단은 만들지 않습니다. 별도 QAgent Driver 참여 신청은 현재 접수하지 않으며, 향후 접수할 경우 항목·목적·보유기간과 동의 절차를 먼저 안내합니다.</p>
         </Section>
 
         <Section title="4. 처리 위탁 및 저장 위치">
@@ -147,13 +153,13 @@ export default function PrivacyPage() {
                 </tr>
                 <tr>
                   <td className="border-b border-border px-4 py-3">Google (Forms/Sheets)</td>
-                  <td className="border-b border-border px-4 py-3">베타 신청자 명단 저장·관리</td>
-                  <td className="border-b border-border px-4 py-3">신청 폼 입력 정보</td>
+                  <td className="border-b border-border px-4 py-3">일반 홈페이지 문의와 과거 베타·유료 신청 양식의 응답 처리·저장</td>
+                  <td className="border-b border-border px-4 py-3">각 양식에서 이용자가 제출한 항목. 현재 신규 QAgent Driver 참여 신청은 받지 않음</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-3">Resend</td>
-                  <td className="px-4 py-3">신청·문의 내용의 이메일 전송</td>
-                  <td className="px-4 py-3">신청 폼 입력 정보</td>
+                  <td className="px-4 py-3">MachineCare 온라인 문의의 본부 알림</td>
+                  <td className="px-4 py-3">접수번호·문의 유형·비공개 조회 경로 (연락처·상세 내용 미첨부)</td>
                 </tr>
               </tbody>
             </table>
@@ -167,7 +173,8 @@ export default function PrivacyPage() {
 
         <Section title="5. 보유 및 이용 기간">
           <ul>
-            <li>서비스 이용 종료 또는 이용자의 탈퇴/삭제 요청 시까지 보유 후 지체 없이 파기</li>
+            <li>기존 Driver Hub 이용권 기록은 이용 관리 종료 또는 삭제 요청 시까지 보유 후 관계 법령에 따라 처리합니다. 과거 유료 신청 양식에는 미입금 신청을 신청일로부터 30일 후 삭제하고, 법정 보존 대상 거래 기록은 해당 기간 동안 별도 보관한다고 안내되어 있습니다.</li>
+            <li>과거 베타·유료 신청 응답의 실제 보관 여부와 삭제 상태는 공개 사이트에서 확인할 수 없습니다. 본인 기록의 확인·삭제는 아래 연락처로 요청할 수 있습니다.</li>
             <li>관련 법령상 보존 의무가 있는 경우 해당 기간 동안 보관</li>
             <li>콜 화면 정보: <strong>저장하지 않음</strong>(기기 내 실시간 분석 후 소멸)</li>
           </ul>
@@ -203,7 +210,7 @@ export default function PrivacyPage() {
               접근성 서비스는 <strong>콜 화면의 표시 정보를 기기 내에서 분석</strong>하여 색상·알림으로 요약하는 목적에만 사용됩니다.
             </li>
             <li>
-              접근성 서비스로 <strong>다른 앱을 조작하거나, 화면 내용을 외부로 전송하지 않습니다.</strong>
+              접근성 서비스로 인식한 콜 화면 내용은 서버로 전송하지 않습니다. 공개 버전의 마커·큰 오버레이를 기사님이 직접 누를 때에는 해당 앱 화면의 선택·확인·수락 단계가 진행될 수 있습니다.
             </li>
             <li>앱 최초 실행 시 접근성 사용 목적을 고지하고, 이용자의 동의 후에만 활성화됩니다.</li>
           </ul>
@@ -221,6 +228,7 @@ export default function PrivacyPage() {
           <ul>
             <li>Driver Hub 앱 안내 기준: 2026-07-11 · 버전 1.1</li>
             <li>웹사이트 상담·문의 및 사업자 연락처 안내 개정: {POLICY_EFFECTIVE_DATE}</li>
+            <li>Driver Hub의 현재 무료 이용·과거 신청 경로 구분 안내 개정: 2026-12-29</li>
           </ul>
         </Section>
       </article>
