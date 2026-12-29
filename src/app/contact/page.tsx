@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import ContactForm from "./ContactForm";
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
  
 export default async function ContactPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
+  if (params.source === "driver-hub" || params.service === "driver-hub") redirect("/driver-hub#support");
   const machinecare = params.service === "machinecare";
   const acceptingCallbacks = machinecare && await callbackAvailable();
   const inquiry = isMachineCareInquiry(params.inquiry) ? params.inquiry : "pc";

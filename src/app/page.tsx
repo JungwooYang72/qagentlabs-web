@@ -1,3 +1,4 @@
+import { driverHubReleaseState } from "@/lib/driver-hub-release";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import {
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 
 export default function Home() {
+  const driver = driverHubReleaseState();
   return (
     <div className="flex flex-col w-full">
       {/* Hero Section */}
@@ -232,20 +234,20 @@ export default function Home() {
               </CardHeader>
               <CardContent className="flex-1">
                 <p className="text-sm text-muted-foreground mb-4">
-                  카카오T·티맵·콜마너의 콜 정보를 분석해 설정한 조건에 맞는 콜을 표시합니다. 마커와 큰 오버레이를 기사님이 직접 눌러 콜 선택·확인·수락 단계를 진행합니다.
+                  카카오T·티맵·콜마너의 콜 정보를 분석해 설정한 조건에 맞는 콜을 표시합니다. 기사님이 직접 콜을 확인하고 선택합니다.
                 </p>
                 <div className="space-y-2 text-sm text-muted-foreground">
                   <div className="flex items-center">
-                    <div className="h-1.5 w-1.5 rounded-full bg-border mr-2" /> <span>카카오T·티맵·콜마너 지원</span>
+                    <div className="h-1.5 w-1.5 rounded-full bg-border mr-2" /> <span>{driver.freeEndKst}까지 무료 (한국시간)</span>
                   </div>
                   <div className="flex items-center">
-                    <div className="h-1.5 w-1.5 rounded-full bg-border mr-2" /> <span>449 출시 · Google Play에서 설치</span>
+                    <div className="h-1.5 w-1.5 rounded-full bg-border mr-2" /> <span>Google Play 공개 버전 {driver.publicVersion}</span>
                   </div>
                 </div>
               </CardContent>
               <CardFooter className="pt-4 border-t border-border mt-auto">
                 <Link href="/driver-hub" className="text-accent text-sm font-medium flex items-center hover:opacity-80 transition-opacity">
-                  Explore Driver Hub <ArrowRight className="ml-1 h-3 w-3" />
+                  Driver Hub 설치·사용법 및 공지 <ArrowRight className="ml-1 h-3 w-3" />
                 </Link>
               </CardFooter>
             </Card>

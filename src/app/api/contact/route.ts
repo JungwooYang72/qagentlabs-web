@@ -3,63 +3,23 @@ import { NextResponse } from 'next/server';
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { 
-      source, 
-      inquiryType,
-      // B2B 폼 필드
-      firstName, 
-      lastName, 
-      email, 
-      phone, 
-      subject, 
-      message, 
-      // Driver Hub 폼 필드
-      nickname,
-      kakaoId,
-      activityArea,
-      device,
-      androidVersion,
-      experience,
-      platforms,
-      consentPrivacy,
-      consentTerms,
-      consentScreenshot
-    } = body;
-
-    const isDriverHub = source === 'driver-hub';
-
-    // Validate required fields
-    if (isDriverHub) {
-      if (!nickname || (!email && !kakaoId) || !activityArea || !device || !androidVersion || !experience) {
-        return NextResponse.json(
-          { error: '필수 신청 정보를 모두 입력해주세요.' },
-          { status: 400 }
-        );
-      }
-    } else {
-      if (!firstName || !email || !phone || !message) {
-        return NextResponse.json(
-          { error: '이름, 이메일, 연락처, 문의 내용을 모두 입력해주세요.' },
-          { status: 400 }
-        );
-      }
+    // Older cached pages can still post the retired Driver Hub application.
+    if (body?.source === "driver-hub" || body?.inquiryType === "beta-apply") {
+      return NextResponse.json(
+        { error: "Driver Hub 베타 접수가 종료되었습니다. 무료 이용에 신청이나 입금은 필요 없습니다. https://www.qagentlabs.com/driver-hub#support" },
+        { status: 410 }
+      );
+    }
+    const { firstName, lastName, email, phone, subject, message } = body;
+    if (!firstName || !email || !phone || !message) {
+      return NextResponse.json(
+        { error: '이름, 이메일, 연락처, 문의 내용을 모두 입력해주세요.' },
+        { status: 400 }
+      );
     }
 
-    let pathText = '일반 홈페이지 문의';
-    let noteText = '일반 문의 접수';
-
-    if (isDriverHub) {
-      if (inquiryType === 'beta-apply') {
-        pathText = 'QAgent Driver Hub 무료 베타';
-        noteText = '홈페이지 Driver Hub 페이지 작성 - 베타 신청';
-      } else if (inquiryType === 'feedback') {
-        pathText = 'QAgent Driver Hub 오류/피드백';
-        noteText = '홈페이지 Driver Hub 페이지 작성 - 오류/피드백';
-      } else {
-        pathText = 'QAgent Driver Hub 사용문의';
-        noteText = '홈페이지 Driver Hub 페이지 작성 - 사용 문의';
-      }
-    }
+    const pathText = '일반 홈페이지 문의';
+    const noteText = '일반 문의 접수';
 
     // =========================================================================
     // [2] Google Form 연동 로직 (1:1 매핑으로 전면 개편)
@@ -78,69 +38,18 @@ export async function POST(req: Request) {
       try {
         const formData = new URLSearchParams();
 
-        if (isDriverHub) {
-          formData.append("entry.124821362", nickname);
-          formData.append("entry.1269818276", email || "");
-          formData.append("entry.1026788664", kakaoId || "");
-          formData.append("entry.945786966", phone || "");
-          formData.append("entry.1395594018", activityArea);
-          formData.append("entry.151789722", device);
-          formData.append("entry.1526675598", androidVersion);
-          formData.append("entry.1815606880", experience);
-          formData.append("entry.1985121008", consentPrivacy);
-          formData.append("entry.1883591446", consentTerms);
-          formData.append("entry.501373128", consentScreenshot);
-
-          // 복수 선택 체크박스 다중값 전송 처리
-          if (Array.isArray(platforms)) {
-            platforms.forEach(p => {
-              formData.append("entry.676517953", p);
-            });
-          } else if (platforms) {
-            formData.append("entry.676517953", platforms);
-          }
-        } else {
-          formData.append("entry.1996914439", `${firstName} ${lastName || ''}`.trim());
-          formData.append("entry.1851805290", email);
-          formData.append("entry.970744273", noteText);
-          formData.append("entry.1081258101", phone);
-          formData.append("entry.935415787", `[제목: ${subject || '미입력'}]\n${message}`);
-          formData.append("entry.153407753", "기타");
-          formData.append("entry.153407753.other_option_response", pathText);
-        }
+        formData.append("entry.1996914439", `${firstName} ${lastName || ''}`.trim());
+        formData.append("entry.1851805290", email);
+        formData.append("entry.970744273", noteText);
+        formData.append("entry.1081258101", phone);
+        formData.append("entry.935415787", `[제목: ${subject || '미입력'}]\n${message}`);
+        formData.append("entry.153407753", "기타");
+        formData.append("entry.153407753.other_option_response", pathText);
 
         // 구글 폼 정상 제출에 필요한 필수 부가 파라미터 추가
         formData.append("fvv", "1");
         formData.append("pageHistory", "0");
         formData.append("submit", "제출");
-
-        // [요구사항 3] POST payload 로깅 (개인정보 일부 마스킹)
-        const maskedPayload: Record<string, string | string[]> = {};
-        for (const [key, value] of Array.from(formData.entries())) {
-          const keysToMask = [
-            'entry.1996914439', // B2B 성함
-            'entry.1851805290', // B2B 이메일
-            'entry.1081258101', // B2B 전화번호
-            'entry.124821362',  // 드라이버 이름/닉네임
-            'entry.1269818276', // 드라이버 이메일
-            'entry.1026788664', // 드라이버 카톡 ID
-            'entry.945786966'   // 드라이버 전화번호
-          ];
-          const maskValue = (val: string) => val.length > 3 ? val.substring(0, 3) + '***' : '***';
-          const finalVal = keysToMask.includes(key) ? maskValue(value) : value;
-
-          if (key in maskedPayload) {
-            const current = maskedPayload[key];
-            if (Array.isArray(current)) {
-              current.push(finalVal);
-            } else {
-              maskedPayload[key] = [current, finalVal];
-            }
-          } else {
-            maskedPayload[key] = finalVal;
-          }
-        }
-        console.log("[CONTACT_FORM] Google Form POST Payload:", JSON.stringify(maskedPayload));
 
         const gfResponse = await fetch(GOOGLE_FORM_ACTION_URL, {
           method: "POST",
@@ -153,28 +62,8 @@ export async function POST(req: Request) {
         gfStatus = gfResponse.status;
         gfStatusText = gfResponse.statusText;
         gfBodyText = await gfResponse.text();
-        const snippet = gfBodyText.substring(0, 5000).replace(/\n/g, ' ');
-
-        if (!gfResponse.ok) {
-          console.error(`[CONTACT_FORM] Google Form submit failed (HTTP Error)`);
-          console.error(`[CONTACT_FORM] Status: ${gfStatus} ${gfStatusText}`);
-          console.error(`[CONTACT_FORM] Response Body Snippet: ${snippet}`);
-
-          const errorKeywords = ['error', 'required', 'invalid', 'entry.', '필수', '잘못'];
-          errorKeywords.forEach(keyword => {
-            const index = snippet.toLowerCase().indexOf(keyword);
-            if (index !== -1) {
-              const start = Math.max(0, index - 50);
-              const end = Math.min(snippet.length, index + 50);
-              console.error(`[CONTACT_FORM] Context for '${keyword}': ...${snippet.substring(start, end)}...`);
-            }
-          });
-        } else {
-          console.log("[CONTACT_FORM] Google Form HTTP POST complete with status 200 (Proceeding to content verification)");
-        }
-      } catch (gfError: any) {
-        console.error("[CONTACT_FORM] Google Form submit failed (Fetch Exception)");
-        console.error(`[CONTACT_FORM] Error Message: ${gfError.message}`);
+      } catch {
+        console.error("[CONTACT_FORM] Google Form submit failed");
       }
     } else {
       console.log("[CONTACT_FORM] GOOGLE_FORM_ACTION_URL is not set, skipping Google Form integration.");
@@ -205,7 +94,7 @@ export async function POST(req: Request) {
         console.error(`[CONTACT_FORM] Google Form submit verification failed`);
         console.error(`- Response Status: ${gfStatus} ${gfStatusText}`);
         console.error(`- Success keywords match: ${isRecorded}`);
-        console.error(`- Response Body snippet:\n${gfBodyText.substring(0, 1000)}`);
+
         
         const errorDetail = `구글 응답 코드: ${gfStatus || '없음'} (${gfStatusText || '없음'}), 본문 내 성공 문구 미검출`;
         return NextResponse.json(
