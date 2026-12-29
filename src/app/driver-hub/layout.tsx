@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'QAgent Driver Hub 449 | 이용료·설치·유료 이용 신청',
-  description: '카카오T·티맵·콜마너를 지원하는 Driver Hub 449. 현재 기능, 10월 16일 낮 12시 유료 전환 일정, 부가세 포함 이용료, Google Play 설치와 유료 이용 신청을 안내합니다.',
+  title: 'QAgent Driver Hub | 설치·무료 이용 안내',
+  description: 'Driver Hub Google Play 설치·업데이트와 현재 공개 버전 449 안내. 카카오T·티맵·콜마너를 2027년 2월 1일 낮 12시(한국시간)까지 별도 신청·입금 없이 무료 이용할 수 있습니다.',
+  alternates: { canonical: 'https://www.qagentlabs.com/driver-hub' },
 };
 
 export default function DriverHubLayout({
