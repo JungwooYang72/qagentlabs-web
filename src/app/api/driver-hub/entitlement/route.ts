@@ -54,6 +54,20 @@ function applyFreeAccess(installId: string, record: EntitlementRecord, now: numb
   };
 }
 
+// Android 449–451 read fractional ISO seconds as a missing expiry. Keep the
+// contract's precision for eligibility, then truncate only the response.
+// Rounding up would also extend the end of the client's grace period.
+function appExpiry(value: string): string {
+  const millis = Date.parse(value);
+  if (!Number.isFinite(millis)) return ""; // A block may have no expiry.
+  const seconds = value.replace(/\.\d+(?=Z$|[+-]\d{2}:\d{2}$)/, "");
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/.test(seconds)) {
+    return seconds;
+  }
+  // Legacy dates without an offset use the same instant as applyFreeAccess.
+  return new Date(millis).toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
 function entitlementKey(installId: string) {
   return `driver-hub:entitlement:${installId}`;
 }
@@ -129,7 +143,8 @@ export async function GET(req: Request) {
     const kv = getKvClient();
     const saved = await kv.get<EntitlementRecord>(entitlementKey(installId));
     const record = normalizeEntitlement(saved, installId);
-    return NextResponse.json(applyFreeAccess(installId, record, Date.now()), {
+    const grant = applyFreeAccess(installId, record, Date.now());
+    return NextResponse.json({ ...grant, expiresAt: appExpiry(grant.expiresAt) }, {
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (error) {

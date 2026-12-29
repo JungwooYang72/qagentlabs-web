@@ -164,3 +164,59 @@ test("식별자 누락과 조회 장애 시 새 무료 승인을 발급하지 �
   assert.equal(unavailable.status, 500);
   assert.deepEqual(await unavailable.json(), { error: "entitlement_lookup_failed" });
 });
+
+const appSeconds = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/;
+
+for (const version of versions) {
+  test(`${version || "449"} 유료 만료 시각의 시간대와 초를 보존하고 소수점 이하는 내림한다`, async () => {
+    for (const expiresAt of [
+      "2027-04-30T03:00:00.000Z", "2027-04-30T12:00:00.999+09:00",
+      "2027-04-29T23:00:00.001-04:00", "2027-04-30T08:30:00.5+05:30",
+      "2027-04-30T03:00:00Z", "2027-04-30T12:00:00+09:00",
+      "2028-02-29T23:59:59.999Z", "2027-04-30 12:00:00",
+    ]) {
+      const saved = Object.freeze({ ...existing, expiresAt });
+      const contract = Date.parse(expiresAt);
+      const grace = saved.graceHours * 3600000;
+      const body = await get(harness(saved), oldNoon, version);
+      assert.match(body.expiresAt, appSeconds);
+      assert.deepEqual({ ...body, expiresAt }, saved);
+      const wire = Date.parse(body.expiresAt);
+      assert.equal(wire, Math.floor(contract / 1000) * 1000);
+      assert.ok(wire > 0 && wire + grace <= contract + grace);
+    }
+  });
+}
+
+test("서버는 원래 밀리초까지 개별 승인과 유예를 판정하고 앱 응답만 변환한다", async () => {
+  const expiresAt = "2027-04-30T03:00:00.999Z";
+  for (const graceHours of [0, 12]) {
+    const saved = Object.freeze({ ...existing, expiresAt, graceHours });
+    const through = Date.parse(expiresAt) + graceHours * 3600000;
+    const h = harness(JSON.stringify(saved));
+    for (const now of [through - 999, through - 998, through]) {
+      const body = await get(h, now);
+      assert.deepEqual({ ...body, expiresAt }, saved);
+      assert.equal(Date.parse(body.expiresAt) + graceHours * 3600000, through - 999);
+    }
+    assertFree(await get(h, through + 1), through + 1);
+    assert.equal(saved.expiresAt, expiresAt);
+  }
+});
+
+test("PRO_PLUS 개인 기한과 안내는 무료 갱신 안내와 구별하고 차단을 유지한다", async () => {
+  const paid = { ...existing, plan: "PRO_PLUS", expiresAt: "2027-07-01T03:00:00.000Z" };
+  const blocked = { ...paid, approved: false, isBlocked: true, serverMessage: "개별 차단" };
+  for (const version of versions) {
+    for (const saved of [paid, blocked]) {
+      const body = await get(harness(Object.freeze(saved)), oldNoon, version);
+      assert.match(body.expiresAt, appSeconds);
+      assert.equal(Date.parse(body.expiresAt), Date.parse(paid.expiresAt));
+      assert.deepEqual({ ...body, expiresAt: saved.expiresAt }, saved);
+      assert.doesNotMatch(body.serverMessage, /현재 무료|갱신 기한/);
+    }
+    const empty = { ...blocked, expiresAt: "" };
+    assert.deepEqual(await get(harness(empty), oldNoon, version), empty);
+    assertFree(await get(harness(), oldNoon, version), oldNoon);
+  }
+});
