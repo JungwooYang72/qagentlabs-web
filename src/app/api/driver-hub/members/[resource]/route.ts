@@ -20,15 +20,41 @@ export async function GET(_req: Request, { params }: Context) {
   }
 }
 
+// Count bytes as they arrive, including requests without Content-Length.
+const bodyLimit = 2048;
+async function readQuestion(req: Request): Promise<string | null> {
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const bytes = new Uint8Array(bodyLimit);
+  let used = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value.byteLength > bodyLimit - used) {
+        void reader.cancel().catch(() => {});
+        return null;
+      }
+      bytes.set(value, used);
+      used += value.byteLength;
+    }
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, used));
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function POST(req: Request, { params }: Context) {
   const status = await memberAccess();
   if (status !== 200) return reply(status, { error: "membership_required" });
   if ((await params).resource !== "rag") return reply(404, { error: "not_found" });
   if (req.headers.get("origin") !== process.env.DRIVER_MEMBER_ORIGIN) return reply(403, { error: "origin" });
   if (req.headers.get("content-type")?.split(";")[0] !== "application/json" ||
-      Number(req.headers.get("content-length")) > 2048) return reply(400, { error: "invalid_input" });
-  const raw = await req.text().catch(() => "");
-  if (Buffer.byteLength(raw)>2048) return reply(400, {error:"invalid_input"});
+      Number(req.headers.get("content-length")) > bodyLimit) return reply(400, { error: "invalid_input" });
+  const raw = await readQuestion(req);
+  if (raw===null) return reply(400, {error:"invalid_input"});
   let body;
   try { body=JSON.parse(raw); } catch { return reply(400,{error:"invalid_input"}); }
   if (!body || typeof body.query!=="string" || !["query","previous,query"].includes(Object.keys(body).sort().join(",")) ||

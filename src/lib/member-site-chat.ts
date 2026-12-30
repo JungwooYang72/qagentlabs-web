@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { memberAccess } from "./driver-members";
 import { driverHubAnswer } from "./driver-hub-chat";
 import { driverHubReleaseState } from "./driver-hub-release";
-import { answerDriverQuestion, releaseAnswer, withheld } from "./driver-answers";
+import { answerDriverQuestion, driverSafetyAnswer, releaseAnswer, withheld } from "./driver-answers";
 import { privateQuestion } from "./driver-question";
 import { steps, usage } from "./driver-guide";
 import { callbackAvailable } from "./machinecare-callback-store";
@@ -38,7 +38,8 @@ export async function memberSiteChat(
   const q = compact(text);
   const sensitive = (value: string) => privateQuestion(value) || driver.test(compact(value)) ||
     /카페|댓글|회원|원문|안드로이드|플레이스토어|googleplay|앱설치|사용법|설치안내|설치방법|권한설정|상세설치|기사정보|설치권한|기사용|콜카드|rag|마커|콜배정|콜잡|배차|대리앱|수락/.test(compact(value));
-  const driverContext = service === "driver" || driver.test(q) ||
+  const safety = service === "machinecare" ? null : driverSafetyAnswer(q);
+  const driverContext = service === "driver" || !!safety || driver.test(q) ||
     (service === "company" && !pc.test(q) && !business.test(q) &&
       (/안드로이드|플레이스토어|googleplay|앱설치|사용법|설치안내|설치방법|권한설정|상세설치|기사정보|설치권한|기사용|콜카드|rag/.test(q) ||
         questions.slice(0,-1).some(prev => driver.test(compact(prev)))));
@@ -52,6 +53,8 @@ export async function memberSiteChat(
         : respond(basic, publicSources);
     }
     if (origin !== process.env.DRIVER_MEMBER_ORIGIN) return respond(basic, publicSources, { error: "origin" }, 403);
+    if (safety) return respond([safety.answer, safety.scope+" · "+safety.reviewed+" 확인", safety.url].join("\n"),
+      [safety.source,safety.url]);
     if (/개인정보|환불|탈퇴|이메일|문의|가입|무료|유료|입금|공개버전|심사|다운로드|앱소개/.test(q)) return respond(basic, publicSources);
     if (privateQuestion(text) || text.length > 180) return respond("개인정보 없이 한 가지 주제만 질문해 주세요.");
     const current=releaseAnswer(q);

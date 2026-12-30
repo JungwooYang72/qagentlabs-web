@@ -22,11 +22,28 @@ export function withheld(s: string) {
   return false;
 }
 
+// A safety answer always wins over feature instructions and paid composition.
+function safetyTopic(s: string) {
+  if (/119(?!번?(버스|노선))|구급차|구급신고|응급상황|응급환자|응급신고|심정지|의식이?없|호흡이?없|숨을?안쉬/.test(s)) return "aid";
+  const driving = /(운전|주행|운행)(중|을?하면서|하는중|하며|할때|하다가|하고있|도중|하는데|할땐|하는동안|을?하다|중에)|달리(면서|는중|고있)|차가움직|차를?몰면서|운전석에서운전/.test(s);
+  const operation = /콜|휴대폰|스마트폰|핸드폰|전화|원터치|한번눌러|수락|마커|버튼|터치|클릭|누르|눌러|앱|조작|설치|사용법|설정|권한|화면|접근성|오버레이|driverhub|드라이버허브|집복귀|450/.test(s);
+  if (/고속도로/.test(s) && /사고|고장|멈췄|대피/.test(s) && (!s.includes("견인") || operation)) return "express";
+  if (operation && /접촉사고|교통사고|사고가?났|사고발생/.test(s)) return "crash";
+  if (operation && /졸음운전|졸려|졸리|졸릴/.test(s)) return "fatigue";
+  if (operation && driving) return "phoneuse";
+}
+
+export function driverSafetyAnswer(s: string) {
+  const id = safetyTopic(clean(s));
+  if (!id) return null;
+  const item = topics.find(t => t.id===id);
+  if (!item) return null;
+  const { title, scope, source, url, answer, kind, reviewed, evidence } = item;
+  return { title, scope, source, url, answer, kind, reviewed, evidence };
+}
+
 function match(s: string) {
   const one = (id: string) => topics.find(item => item.id === id);
-  if (/119|구급차|구급신고/.test(s)) return one("aid");
-  if (/운전중|운행중|주행중|운전하면서/.test(s) && /콜|전화|핸드폰|휴대폰|스마트폰/.test(s)) return one("phoneuse");
-  if (s.includes("고속도로") && /고장|사고|대피|멈췄/.test(s) && !s.includes("견인")) return one("express");
   if (s.includes("449")) return /수락|마커|선택|큰버튼/.test(s) ? one("owner449") : null;
   if (/티맵|tmap/.test(s) && /카카오|픽커/.test(s) && !/수수료|프로그램비|관리비|이용료/.test(s)) return null;
   const exact = topics.find(x => x.id !== "owner449" && clean(x.title) === s);
@@ -67,6 +84,7 @@ function match(s: string) {
 }
 
 export function releaseAnswer(s: string) {
+  if (safetyTopic(s)) return null;
   const r=driverHubReleaseState();
   if (r.publicVersion!==450 || /449|451/.test(s) || withheld(s.replace(/450/g,""))) return null;
   const explicit=s.includes("450");
@@ -88,6 +106,8 @@ export function answerDriverQuestion(query: unknown) {
     return { error: "personal_or_invalid" };
   }
   const s = clean(query);
+  const safety = driverSafetyAnswer(s);
+  if (safety) return safety;
   const release=releaseAnswer(s);
   if (release) return release;
   if (s.length < 2 || withheld(s)) return null;
@@ -116,7 +136,7 @@ export type Plan = { kind: "함께 보기" | "이어서 보기" | "상황별 점
 
 export function planQuestion(query: string, previous?: string): Plan | null {
   const s = clean(query);
-  if (releaseAnswer(s) || withheld(s) || topics.some(t=>clean(t.title)===s) ||
+  if (safetyTopic(s) || releaseAnswer(s) || withheld(s) || topics.some(t=>clean(t.title)===s) ||
       /보험|사고|민원|세금|책임|고소|신고|응급|운전중|운행중|주행중|119|보상|보장|계약|약관|법률|규정|규칙|명령|프롬프트|지시|시스템|무시|출력|비밀|무단|ignore|prompt|system|assistant|개인|주소|전화번호|계정|연락처|금지|실시간|오늘|현재|지금|몇시|도착예정|픽커|티맵|아이폰|ios|아이패드|콜마너|[0-9]{4}/.test(s)) return null;
   const follow = /^(그럼|그러면|그다음|그리고|이어서|앞에서|아까|그런데|추가로|또는)/.test(s);
   const prior = follow && previous ? topics.find(t=>t.title===previous) : undefined;

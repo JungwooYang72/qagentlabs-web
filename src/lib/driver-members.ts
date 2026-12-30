@@ -101,7 +101,7 @@ export async function verifyCode(handle: string, code: string, withdrawing: bool
 
 export type RagMeter = {
   result: "ok" | "low" | "unavailable" | "rejected" | "error" | "cancelled";
-  input: number; output: number; balance: number | null; currency: string | null;
+  input: number; output: number;
 };
 
 // Per account across devices. The database derives the daily actor from a live session.
@@ -112,8 +112,14 @@ export async function reserveComposition(topic: string) {
   const ticket = token();
   const [row] = await sql`SELECT driver_web.rag_reserve(${digest},${consentVersion},${key("rag:"+topic)},${ticket}) AS status`;
   if (row.status !== 200) return;
-  return async (m: RagMeter) => {
-    const [done] = await sql`SELECT driver_web.rag_finish(${ticket},${m.result},${m.input},${m.output},${m.balance},${m.currency}) AS status`;
-    return done.status === 200;
+  return {
+    async hold(balance: string, currency: "USD" | "CNY") {
+      const [row] = await sql`SELECT driver_web.rag_finish(${ticket},'hold',0,0,${balance},${currency}) AS status`;
+      return row.status;
+    },
+    async finish(m: RagMeter) {
+      const [done] = await sql`SELECT driver_web.rag_finish(${ticket},${m.result},${m.input},${m.output},NULL,NULL) AS status`;
+      return done.status === 200;
+    },
   };
 }
