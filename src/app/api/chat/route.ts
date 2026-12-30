@@ -1,3 +1,4 @@
+import { publicSafetyNotice } from "@/lib/driver-answers";
 import { memberSiteChat } from "@/lib/member-site-chat";
 import { memberMode } from "@/lib/driver-members";
 import { NextResponse } from "next/server";
@@ -69,6 +70,9 @@ export async function POST(req: Request) {
     const hazard = machineCareConversationHazardReply(service as "company" | "machinecare" | "driver", lastUserMessage, userMessages.at(-2)?.content);
     if (hazard) return NextResponse.json({ reply: hazard, sources: ["MachineCare 공개 안내"], service });
     if (memberMode() === "off") {
+      const safety = service !== "machinecare" && publicSafetyNotice(lastUserMessage);
+      if (safety) return NextResponse.json({ reply: safety, publicSafety: true, sources: [], service },
+        { headers: { "Cache-Control": "private, no-store" } });
       const reply = driverHubAnswer(service, lastUserMessage, userMessages.at(-2)?.content);
       if (reply) return NextResponse.json({ reply, sources: ["Driver Hub 공식 안내"], service });
     }
