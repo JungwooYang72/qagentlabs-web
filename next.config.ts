@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/driver-hub/:path*",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
+      {
         source: MACHINECARE_FREE.path,
         headers: [
           { key: "Content-Disposition", value: `attachment; filename="${MACHINECARE_FREE.filename}"` },

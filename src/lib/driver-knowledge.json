@@ -1,0 +1,2759 @@
+[
+  {
+    "id": "seoulrest",
+    "title": "서울 이동노동자 쉼터",
+    "scope": "서울 쉼터 이용",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "서울시 시설 목록에서 서초와 합정 등 거점별 주소를 찾을 수 있습니다. 서울에서 야간 대기 장소가 필요하면 출발 전에 해당 지점의 요일별 운영시간을 확인하세요.",
+    "source": "서울시",
+    "url": "https://www.seoul.go.kr/policy/view.do?id=96&lan=KO",
+    "evidence": [
+      {
+        "source": "서울시",
+        "url": "https://www.seoul.go.kr/policy/view.do?id=96&lan=KO",
+        "scope": "서울 쉼터 이용"
+      }
+    ],
+    "match_all": [
+      [
+        "서울",
+        "서초",
+        "종각",
+        "합정",
+        "사당"
+      ],
+      [
+        "쉼터",
+        "대기할",
+        "쉴",
+        "쉬"
+      ]
+    ],
+    "words": "서초쉼터|서울쉼터|서울이동노동자쉼터|서초에서쉴|합정쉼터|서울에서쉴|서울에서쉬|서초에서쉬"
+  },
+  {
+    "id": "gbus",
+    "title": "경기 버스 위치 확인",
+    "scope": "경기도 버스",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "경기버스정보에서 정류소 번호나 이름을 검색한 뒤 이동 방향을 확인하세요. 노선 번호로 차량 위치도 볼 수 있습니다. 막차 탑승 가능 여부는 이 답변에서 확인할 수 없습니다.",
+    "source": "경기버스정보",
+    "url": "https://gbis.go.kr/gbis2014/schBus.action?mapTabCd=3",
+    "evidence": [
+      {
+        "source": "경기버스정보",
+        "url": "https://gbis.go.kr/gbis2014/schBus.action?mapTabCd=3",
+        "scope": "경기도 버스"
+      }
+    ],
+    "match_all": [
+      [
+        "경기",
+        "경기도"
+      ],
+      [
+        "버스",
+        "정류소",
+        "정류장",
+        "막차"
+      ]
+    ],
+    "words": "경기버스|경기도버스|경기막차|경기도막차|경기도에서막차|경기버스정보|경기도정류장"
+  },
+  {
+    "id": "express",
+    "title": "고속도로 2차 사고 예방",
+    "scope": "고속도로 · 2024-07-31 자료",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "고속도로에서 사고나 고장이 나면 비상등을 켜고 차로를 벗어나 가드레일 바깥 등 안전한 곳으로 대피하세요. 안전을 확보한 뒤 신고하세요.",
+    "source": "대한민국 정책브리핑 · 한국도로공사 안내 소개",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148931463",
+    "evidence": [
+      {
+        "source": "대한민국 정책브리핑 · 한국도로공사 안내 소개",
+        "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148931463",
+        "scope": "고속도로 · 2024-07-31 자료"
+      }
+    ],
+    "match_all": [
+      [
+        "고속도로"
+      ],
+      [
+        "사고",
+        "고장",
+        "멈췄",
+        "대피"
+      ]
+    ],
+    "words": "고속도로사고|고속도로고장|고속도로에서사고|고속도로에서고장|2차사고|이차사고"
+  },
+  {
+    "id": "towing",
+    "title": "긴급 견인의 목적지",
+    "scope": "고속도로 · 2024-07-31 자료",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "고속도로 긴급 견인은 사고 위험 구간을 벗어나도록 가까운 요금소나 휴게소 등으로 이동시키는 서비스입니다. 원하는 정비소까지의 이동과 비용은 별도로 확인하세요.",
+    "source": "대한민국 정책브리핑 · 한국도로공사 안내 소개",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148931463",
+    "evidence": [
+      {
+        "source": "대한민국 정책브리핑 · 한국도로공사 안내 소개",
+        "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148931463",
+        "scope": "고속도로 · 2024-07-31 자료"
+      }
+    ],
+    "match_all": [
+      [
+        "긴급견인",
+        "고속도로견인",
+        "견인목적지"
+      ]
+    ],
+    "words": "긴급견인|고속도로견인|고속도로에서견인|견인목적지|고속도로긴급견인"
+  },
+  {
+    "id": "phoneuse",
+    "title": "운전 중 콜 확인",
+    "scope": "국내 운전 · 2026-12-03 시행 조문",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "운전 중 휴대전화 사용은 법에서 정한 예외를 제외하고 금지됩니다. 콜 확인이나 앱 설정은 안전한 장소에 정차한 뒤 하세요. 예외 조건은 조문을 확인하세요.",
+    "source": "국가법령정보센터 · 도로교통법 제49조",
+    "url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1028651637",
+    "evidence": [
+      {
+        "source": "국가법령정보센터 · 도로교통법 제49조",
+        "url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1028651637",
+        "scope": "국내 운전 · 2026-12-03 시행 조문"
+      }
+    ],
+    "match_all": [
+      [
+        "운전중",
+        "운행중",
+        "주행중",
+        "운전하면서"
+      ],
+      [
+        "콜",
+        "휴대폰",
+        "스마트폰",
+        "핸드폰",
+        "전화"
+      ]
+    ],
+    "words": "운전중휴대폰|운전중휴대전화|운행중휴대폰|운전중콜|운행중콜|운전하면서콜|운전중핸드폰"
+  },
+  {
+    "id": "myloss",
+    "title": "내 물건을 분실했을 때",
+    "scope": "일반 분실물",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "경찰민원24에서 분실물 신고를 검색하거나 가까운 경찰관서를 방문하세요. 이미 접수된 물건을 찾으려면 습득물 검색도 확인하세요.",
+    "source": "경찰청 경찰민원24",
+    "url": "https://minwon24.police.go.kr/cvlcpt/cvlcptGdInfo.do?cvlcptId=MW-001",
+    "evidence": [
+      {
+        "source": "경찰청 경찰민원24",
+        "url": "https://minwon24.police.go.kr/cvlcpt/cvlcptGdInfo.do?cvlcptId=MW-001",
+        "scope": "일반 분실물"
+      }
+    ],
+    "match_all": [
+      [
+        "분실",
+        "잃어",
+        "잃었"
+      ],
+      [
+        "지갑",
+        "가방",
+        "분실물",
+        "내물건"
+      ]
+    ],
+    "words": "분실물신고|분실신고|잃어버렸|잃어버린|잃어버리|지갑분실|분실물을신고"
+  },
+  {
+    "id": "pickupitem",
+    "title": "물건을 습득했을 때",
+    "scope": "일반 습득물",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "주인을 알 수 없는 물건은 가까운 경찰관서에 가져가 습득 신고를 하세요. 이후 보관증의 관리번호로 접수 내역을 찾아볼 수 있습니다.",
+    "source": "경찰청 경찰민원24",
+    "url": "https://minwon24.police.go.kr/cvlcpt/cvlcptGdInfo.do?cvlcptId=MW-038",
+    "evidence": [
+      {
+        "source": "경찰청 경찰민원24",
+        "url": "https://minwon24.police.go.kr/cvlcpt/cvlcptGdInfo.do?cvlcptId=MW-038",
+        "scope": "일반 습득물"
+      }
+    ],
+    "match_all": [
+      [
+        "주웠",
+        "주운",
+        "습득"
+      ],
+      [
+        "신고",
+        "지갑",
+        "물건",
+        "가방"
+      ]
+    ],
+    "words": "습득물신고|습득신고|주웠|주운물건|물건을주|유실물습득"
+  },
+  {
+    "id": "phoneloss",
+    "title": "분실 휴대폰 찾기",
+    "scope": "습득 휴대폰 검색",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "경찰민원24의 습득 휴대폰 검색에서 접수된 기기를 확인하세요. 본인이 잃어버렸다는 신고는 분실물 신고 메뉴에서 따로 진행합니다.",
+    "source": "경찰청 경찰민원24",
+    "url": "https://minwon24.police.go.kr/cvlcpt/cvlcptGdInfo.do?cvlcptId=MW-203",
+    "evidence": [
+      {
+        "source": "경찰청 경찰민원24",
+        "url": "https://minwon24.police.go.kr/cvlcpt/cvlcptGdInfo.do?cvlcptId=MW-203",
+        "scope": "습득 휴대폰 검색"
+      }
+    ],
+    "match_all": [
+      [
+        "휴대폰",
+        "스마트폰",
+        "핸드폰"
+      ],
+      [
+        "분실",
+        "잃어",
+        "잃었",
+        "찾기"
+      ]
+    ],
+    "words": "휴대폰분실|휴대전화분실|핸드폰분실|휴대폰을잃|핸드폰을잃|분실휴대폰|휴대폰찾기|휴대폰을찾|습득휴대폰"
+  },
+  {
+    "id": "career",
+    "title": "운전경력증명서 발급",
+    "scope": "운전경력증명서",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "정부24에서 운전경력증명서 발급 신청을 찾으세요. 온라인 신청 외에 방문과 무인발급기 경로가 있습니다. 제출처가 요구하는 증명 기간도 확인하세요.",
+    "source": "정부24",
+    "url": "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13200000049&tp_seq=02",
+    "evidence": [
+      {
+        "source": "정부24",
+        "url": "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13200000049&tp_seq=02",
+        "scope": "운전경력증명서"
+      }
+    ],
+    "match_all": [
+      [
+        "운전경력",
+        "경력증명"
+      ]
+    ],
+    "words": "운전경력|운전증명|경력증명서"
+  },
+  {
+    "id": "worktype",
+    "title": "고용보험의 대리운전 직종",
+    "scope": "노무제공자 직종 범위",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "시행령은 대리운전업자의 의뢰로 대리운전을 하는 사람을 노무제공 직종에 포함합니다. 개인별 가입 여부나 급여 수급 자격은 이 정보만으로 결정할 수 없습니다.",
+    "source": "국가법령정보센터 · 고용보험법 시행령 제104조의11",
+    "url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=169701",
+    "evidence": [
+      {
+        "source": "국가법령정보센터 · 고용보험법 시행령 제104조의11",
+        "url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=169701",
+        "scope": "노무제공자 직종 범위"
+      }
+    ],
+    "match_all": [
+      [
+        "고용보험"
+      ],
+      [
+        "대상",
+        "직종",
+        "노무제공",
+        "해당"
+      ]
+    ],
+    "words": "대리운전고용보험|대리기사고용보험|고용보험직종|노무제공자|고용보험대상|고용보험에해당"
+  },
+  {
+    "id": "workrecord",
+    "title": "고용보험 경력 누락",
+    "scope": "경력증명 디지털배지 · 2025-04-25 안내",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "고용24의 경력증명 디지털배지는 고용보험 기록을 사용합니다. 실제 근무 기간과 기록이 다르면 근로복지공단에 정정 절차를 문의하세요.",
+    "source": "고용24",
+    "url": "https://m.work24.go.kr/cm/c/a/0130/selectBbttInfo.do?bbsClCd=VJQMx%2Fa2p6AfqLQqwR8sSQ%3D%3D&ntceStno=345&searchKeyword=",
+    "evidence": [
+      {
+        "source": "고용24",
+        "url": "https://m.work24.go.kr/cm/c/a/0130/selectBbttInfo.do?bbsClCd=VJQMx%2Fa2p6AfqLQqwR8sSQ%3D%3D&ntceStno=345&searchKeyword=",
+        "scope": "경력증명 디지털배지 · 2025-04-25 안내"
+      }
+    ],
+    "match_all": [
+      [
+        "고용보험",
+        "피보험"
+      ],
+      [
+        "경력",
+        "이력",
+        "누락",
+        "정정",
+        "틀려"
+      ]
+    ],
+    "words": "고용보험이력|고용보험경력|근무기간이다|근무기간과다|고용보험누락|경력누락|고용이력"
+  },
+  {
+    "id": "iphone",
+    "title": "아이폰에서 카카오 T 대리 콜 알림",
+    "scope": "카카오 T 대리 기사용 iOS 앱",
+    "kind": "공식 조건",
+    "reviewed": "2026-12-30",
+    "answer": "카카오 T 대리 기사용 iPhone 앱은 출근 후 다른 앱을 보는 동안 콜을 받는 조건으로 위치 권한의 ‘항상 허용’을 안내합니다. 배정 알림 권한도 확인하세요. 이 조건은 카카오 기사용 앱에만 해당합니다.",
+    "source": "카카오모빌리티 · 한국 App Store 개발사 설명",
+    "url": "https://apps.apple.com/kr/app/%EC%B9%B4%EC%B9%B4%EC%98%A4-t-%EB%8C%80%EB%A6%AC-%EA%B8%B0%EC%82%AC%EC%9A%A9/id1204090353",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 · 한국 App Store 개발사 설명",
+        "url": "https://apps.apple.com/kr/app/%EC%B9%B4%EC%B9%B4%EC%98%A4-t-%EB%8C%80%EB%A6%AC-%EA%B8%B0%EC%82%AC%EC%9A%A9/id1204090353",
+        "scope": "카카오 T 대리 기사용 iOS 앱"
+      }
+    ],
+    "match_all": [
+      [
+        "아이폰",
+        "ios"
+      ],
+      [
+        "알림",
+        "위치",
+        "카카오",
+        "콜",
+        "백그라운드"
+      ]
+    ],
+    "words": "아이폰콜|아이폰에서콜|아이폰에서다른앱|아이폰카카오|아이폰알림|아이폰위치|ios콜|아이폰백그라운드"
+  },
+  {
+    "id": "owner449",
+    "title": "449에서 콜 선택하기",
+    "scope": "Driver Hub Android 449",
+    "kind": "자사 버전 안내",
+    "reviewed": "2026-12-30",
+    "answer": "449에서는 마커나 큰 버튼으로 원하는 콜을 고른 뒤 확인 화면에서 주소와 요금을 다시 살펴보고 수락하세요. 콜 선택만으로 배정이 보장되지는 않습니다.",
+    "source": "QAgentLabs · 공개 버전 이력",
+    "url": "https://www.qagentlabs.com/driver-hub#updates",
+    "evidence": [
+      {
+        "source": "QAgentLabs · 공개 버전 이력",
+        "url": "https://www.qagentlabs.com/driver-hub#updates",
+        "scope": "Driver Hub Android 449"
+      }
+    ],
+    "match_all": [
+      [
+        "449"
+      ],
+      [
+        "수락",
+        "선택",
+        "마커",
+        "큰버튼"
+      ]
+    ],
+    "words": "449콜선택|449마커|449큰버튼|449수락"
+  },
+  {
+    "id": "aid",
+    "title": "119 구급 신고 위치 설명",
+    "scope": "국내 구급 신고",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "응급 상황이면 119에 바로 신고하세요. 주소를 모르면 큰 건물 이름이나 고속도로 이정표의 위치 숫자 등으로 환자 위치를 설명하고, 의식과 호흡 상태를 알려 구급상황요원의 지시를 따르세요.",
+    "source": "소방청 · 구급신고 요령",
+    "url": "https://www.nfa.go.kr/nfa/safetyinfo/emergencyservice/119emergencydeclaration/",
+    "evidence": [
+      {
+        "source": "소방청 · 구급신고 요령",
+        "url": "https://www.nfa.go.kr/nfa/safetyinfo/emergencyservice/119emergencydeclaration/",
+        "scope": "국내 구급 신고"
+      }
+    ],
+    "match_all": [
+      [
+        "119",
+        "구급신고",
+        "구급차"
+      ]
+    ],
+    "words": "119|구급신고|구급차|신고위치|주소를모를때"
+  },
+  {
+    "id": "transfer",
+    "title": "수도권 심야 환승 시간",
+    "scope": "수도권 통합요금 적용 교통수단",
+    "kind": "공식 조건",
+    "reviewed": "2026-12-30",
+    "answer": "승차와 하차 태그를 모두 확인하세요. 서울시 안내상 다음 승차가 21시부터 이튿날 07시 전이면 하차 후 60분, 그 외엔 30분 이내가 시간 조건입니다. 같은 노선 또는 같은 차량에는 환승 할인이 적용되지 않습니다.",
+    "source": "서울특별시",
+    "url": "https://news.seoul.go.kr/traffic/transfer_discount",
+    "evidence": [
+      {
+        "source": "서울특별시",
+        "url": "https://news.seoul.go.kr/traffic/transfer_discount",
+        "scope": "통합환승 할인제도"
+      }
+    ],
+    "match_all": [
+      [
+        "환승",
+        "갈아타",
+        "갈아탈"
+      ],
+      [
+        "수도권",
+        "시간",
+        "몇분",
+        "할인",
+        "태그",
+        "서울",
+        "몇시",
+        "경기"
+      ]
+    ],
+    "words": "환승|갈아타|갈아탈|갈아타면"
+  },
+  {
+    "id": "nam",
+    "title": "평내호평역이나 화도에서 충전할 곳",
+    "scope": "남양주 간이쉼터",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "경기도가 안내한 남양주 지점은 평내호평역 체육시설과 화도수동행정복지센터입니다. 두 곳 모두 휴대폰 충전 설비가 있는 24시간 무인 쉼터로 안내됩니다. 현장에서 QR 출입 가능 여부를 확인하세요.",
+    "source": "경기도 노동권익센터",
+    "url": "https://labor.gg.go.kr/labor/contents/contents.do?ciIdx=66&menuId=100",
+    "evidence": [
+      {
+        "source": "경기도 노동권익센터",
+        "url": "https://labor.gg.go.kr/labor/contents/contents.do?ciIdx=66&menuId=100",
+        "scope": "남양주 간이쉼터 2개소"
+      }
+    ],
+    "match_all": [
+      [
+        "평내",
+        "호평",
+        "화도",
+        "마석",
+        "남양주"
+      ],
+      [
+        "쉼터",
+        "쉴",
+        "쉬",
+        "충전",
+        "대기"
+      ]
+    ],
+    "words": "평내호평역이나화도에서충전할곳|평내쉼터|평내쉴|평내쉬|호평쉼터|호평쉴|호평쉬"
+  },
+  {
+    "id": "gbar",
+    "title": "경기 버스 앱이 안 될 때 첫차와 막차 확인",
+    "scope": "경기 시내버스 전화 안내",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "경기버스정보 ARS 1688-8031에서 노선 안내를 선택하세요. 배차간격과 첫차·막차 항목을 들을 수 있습니다. 정류소 도착 예측과 노선 출발시각은 다릅니다.",
+    "source": "경기버스정보",
+    "url": "https://www.gbis.go.kr/service/guide/guide1.action?cmd=ars",
+    "evidence": [
+      {
+        "source": "경기버스정보",
+        "url": "https://www.gbis.go.kr/service/guide/guide1.action?cmd=ars",
+        "scope": "ARS 노선 안내"
+      }
+    ],
+    "match_all": [
+      [
+        "경기",
+        "경기도"
+      ],
+      [
+        "버스",
+        "막차",
+        "첫차"
+      ],
+      [
+        "전화",
+        "ars",
+        "앱이안",
+        "앱없이"
+      ]
+    ],
+    "words": "경기버스앱이안될때첫차와막차확인"
+  },
+  {
+    "id": "owl",
+    "title": "올빼미버스 노선 고르기",
+    "scope": "서울 심야버스",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "서울시 심야버스 표에서 가려는 쪽의 기점과 종점, 배차 간격과 첫차·막차를 함께 보세요. 전체 운행 시간대를 중간 정류장의 탑승 시각으로 잡으면 안 됩니다.",
+    "source": "서울특별시",
+    "url": "https://news.seoul.go.kr/traffic/archives/27974",
+    "evidence": [
+      {
+        "source": "서울특별시",
+        "url": "https://news.seoul.go.kr/traffic/archives/27974",
+        "scope": "심야 전용버스 노선표"
+      }
+    ],
+    "match_all": [
+      [
+        "올빼미",
+        "심야버스",
+        "야간버스"
+      ],
+      [
+        "서울",
+        "올빼미"
+      ]
+    ],
+    "words": "올빼미버스노선고르기|올빼미서울|올빼미올빼미|심야버스서울|심야버스올빼미"
+  },
+  {
+    "id": "rail",
+    "title": "수도권 전철 첫차와 막차를 어디서 보나요",
+    "scope": "코레일 수도권 광역전철",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "한국철도공사 수도권 광역철도 안내에서 시간표로 들어가 운행할 날짜와 노선을 맞추세요. 노선도만으로는 열차가 출발하는 시각을 알 수 없습니다. 다른 운영사 구간은 해당 운영사에서 확인하세요.",
+    "source": "한국철도공사",
+    "url": "https://info.korail.com/info/contents.do?key=2950",
+    "evidence": [
+      {
+        "source": "한국철도공사",
+        "url": "https://info.korail.com/info/contents.do?key=2950",
+        "scope": "수도권 전철 시간표 조회 경로"
+      }
+    ],
+    "match_all": [
+      [
+        "전철",
+        "코레일",
+        "광역철도",
+        "수도권지하철"
+      ],
+      [
+        "첫차",
+        "막차",
+        "시간표"
+      ]
+    ],
+    "words": "수도권전철첫차와막차를어디서보나요|전철첫차|전철막차|전철시간표|코레일첫차|코레일막차|코레일시간표"
+  },
+  {
+    "id": "roads",
+    "title": "공사와 사고로 막힌 구간 확인",
+    "scope": "서울 도로 이동",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "운전 전에 서울 TOPIS의 사고 및 통제 목록에서 이동 경로의 방향과 통제 구간을 확인하세요. 소통정보와 CCTV도 볼 수 있습니다. 이 답변은 현재 도로 상태를 조회하지 않습니다.",
+    "source": "서울시 TOPIS",
+    "url": "https://topis.seoul.go.kr/",
+    "evidence": [
+      {
+        "source": "서울시 TOPIS",
+        "url": "https://topis.seoul.go.kr/",
+        "scope": "지도와 교통정보 메뉴"
+      }
+    ],
+    "match_all": [
+      [
+        "서울",
+        "토피스",
+        "topis"
+      ],
+      [
+        "공사",
+        "통제",
+        "교통상황",
+        "교통정보",
+        "정체",
+        "도로상황"
+      ]
+    ],
+    "words": "공사와사고로막힌구간확인|서울공사|서울통제|서울교통상황|토피스공사|토피스통제|토피스교통상황"
+  },
+  {
+    "id": "parkmap",
+    "title": "목적지 주변 주차장을 찾을 때",
+    "scope": "서울 주차장 위치 정보",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "서울 TOPIS의 주차장정보 조회에서 목적지 주변 후보를 찾으세요. 지도에 나온다는 사실만으로 빈자리나 고객 차량 입차 가능 여부가 확인되지는 않습니다.",
+    "source": "서울시 TOPIS",
+    "url": "https://topis.seoul.go.kr/",
+    "evidence": [
+      {
+        "source": "서울시 TOPIS",
+        "url": "https://topis.seoul.go.kr/",
+        "scope": "지도와 교통정보 메뉴"
+      }
+    ],
+    "match_all": [
+      [
+        "서울",
+        "토피스",
+        "topis"
+      ],
+      [
+        "주차장",
+        "주차공간",
+        "주차할곳"
+      ]
+    ],
+    "words": "목적지주변주차장을찾을때|서울주차장|서울주차공간|서울주차할곳|토피스주차장|토피스주차공간|토피스주차할곳"
+  },
+  {
+    "id": "taxistand",
+    "title": "운행을 마친 뒤 택시승차대 찾기",
+    "scope": "서울 택시 복귀",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "서울 TOPIS에서 택시승차대정보 조회를 열고 하차한 곳과 가까운 승차대를 찾으세요. 승차대 위치와 빈 택시 유무는 별개입니다.",
+    "source": "서울시 TOPIS",
+    "url": "https://topis.seoul.go.kr/",
+    "evidence": [
+      {
+        "source": "서울시 TOPIS",
+        "url": "https://topis.seoul.go.kr/",
+        "scope": "지도와 교통정보 메뉴"
+      }
+    ],
+    "match_all": [
+      [
+        "택시승차대",
+        "택시타는곳",
+        "택시승강장"
+      ],
+      [
+        "서울",
+        "토피스",
+        "topis"
+      ]
+    ],
+    "words": "운행을마친뒤택시승차대찾기|택시승차대서울|택시승차대토피스|택시승차대topis|택시타는곳서울|택시타는곳토피스|택시타는곳topis"
+  },
+  {
+    "id": "home",
+    "title": "집 방향 콜과 결제 방식 설정",
+    "scope": "카카오 T 픽커 대리",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "픽커 오더 목록 아래 카드 설정에서 귀가지원콜 사용 여부, 선호 도착지, 결제 방식을 점검하세요. 선호 설정만으로 해당 방향의 배정이 보장되지는 않습니다.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커",
+        "카카오"
+      ],
+      [
+        "귀가지원",
+        "집방향",
+        "선호도착",
+        "귀가콜",
+        "카드설정",
+        "복귀콜"
+      ]
+    ],
+    "words": "집방향콜과결제방식설정|픽커귀가지원|픽커집방향|픽커선호도착|카카오귀가지원|카카오집방향|카카오선호도착"
+  },
+  {
+    "id": "hubstart",
+    "title": "처음 설치하거나 업데이트할 때",
+    "scope": "Driver Hub 449 Android 설치",
+    "kind": "자사 사용 안내",
+    "reviewed": "2026-12-30",
+    "answer": "Google Play에서 QAgent Driver Hub와 개발자 QAgentLabs를 확인하세요. 처음 사용할 때는 설치를 선택하고, 이미 설치했다면 업데이트 또는 열기 표시를 확인하세요.",
+    "source": "QAgentLabs",
+    "url": "https://www.qagentlabs.com/driver-hub",
+    "evidence": [
+      {
+        "source": "QAgentLabs",
+        "url": "https://www.qagentlabs.com/driver-hub",
+        "scope": "Driver Hub Android 자사 사용 안내"
+      }
+    ],
+    "match_all": [
+      [
+        "드라이버허브",
+        "driverhub"
+      ],
+      [
+        "설치",
+        "업데이트",
+        "플레이스토어"
+      ]
+    ],
+    "words": "처음설치하거나업데이트할때|드라이버허브설치|드라이버허브업데이트|드라이버허브플레이스토어|driverhub설치|driverhub업데이트|driverhub플레이스토어"
+  },
+  {
+    "id": "hubperm",
+    "title": "접근성과 다른 앱 위 표시의 차이",
+    "scope": "Driver Hub 449 Android 권한",
+    "kind": "자사 사용 안내",
+    "reviewed": "2026-12-30",
+    "answer": "접근성은 지원 앱의 콜 정보를 읽고 선택 동작을 처리하는 데 쓰입니다. 마커와 큰 버튼을 다른 앱 위에 띄우려면 표시 권한도 필요합니다. 앱 안내를 읽고 두 설정을 따로 확인하세요.",
+    "source": "QAgentLabs",
+    "url": "https://www.qagentlabs.com/driver-hub",
+    "evidence": [
+      {
+        "source": "QAgentLabs",
+        "url": "https://www.qagentlabs.com/driver-hub",
+        "scope": "Driver Hub Android 자사 사용 안내"
+      }
+    ],
+    "match_all": [
+      [
+        "드라이버허브",
+        "driverhub"
+      ],
+      [
+        "접근성",
+        "권한",
+        "다른앱위"
+      ]
+    ],
+    "words": "접근성과다른앱위표시의차이|드라이버허브접근성|드라이버허브권한|드라이버허브다른앱위|driverhub접근성|driverhub권한|driverhub다른앱위"
+  },
+  {
+    "id": "hubset",
+    "title": "플랫폼과 표시·복귀 설정 찾기",
+    "scope": "Driver Hub 449 운행 설정",
+    "kind": "자사 사용 안내",
+    "reviewed": "2026-12-30",
+    "answer": "설정의 플랫폼 선택에서 운행할 카카오·티맵·콜마너를 고르세요. 표시 크기와 밝기는 불빛 표시 설정에서, 복귀할 지역은 복귀 지역 설정에서 확인합니다.",
+    "source": "QAgentLabs",
+    "url": "https://www.qagentlabs.com/driver-hub",
+    "evidence": [
+      {
+        "source": "QAgentLabs",
+        "url": "https://www.qagentlabs.com/driver-hub",
+        "scope": "Driver Hub Android 자사 사용 안내"
+      }
+    ],
+    "match_all": [
+      [
+        "드라이버허브",
+        "driverhub"
+      ],
+      [
+        "플랫폼",
+        "불빛",
+        "밝기",
+        "복귀지역",
+        "크기"
+      ]
+    ],
+    "words": "플랫폼과표시복귀설정찾기|드라이버허브플랫폼|드라이버허브불빛|드라이버허브밝기|driverhub플랫폼|driverhub불빛|driverhub밝기"
+  },
+  {
+    "id": "hubgrade",
+    "title": "등급이 안 보일 때 콜을 판단할 기준",
+    "scope": "Driver Hub 449 콜 비교",
+    "kind": "자사 사용 안내",
+    "reviewed": "2026-12-30",
+    "answer": "지원 앱에서 요금, 예상 시간, 분당 수익과 픽업 거리를 함께 확인하세요. 주소 단서가 부족하면 지역이나 격자가 확정되지 않을 수 있습니다. 표시 색만으로 도착지나 수입을 확정하지 마세요.",
+    "source": "QAgentLabs",
+    "url": "https://www.qagentlabs.com/driver-hub",
+    "evidence": [
+      {
+        "source": "QAgentLabs",
+        "url": "https://www.qagentlabs.com/driver-hub",
+        "scope": "Driver Hub Android 자사 사용 안내"
+      }
+    ],
+    "match_all": [
+      [
+        "드라이버허브",
+        "driverhub"
+      ],
+      [
+        "등급",
+        "색상",
+        "분당",
+        "픽업거리",
+        "격자",
+        "요금비교"
+      ]
+    ],
+    "words": "등급이안보일때콜을판단할기준|드라이버허브등급|드라이버허브색상|드라이버허브분당|driverhub등급|driverhub색상|driverhub분당"
+  },
+  {
+    "id": "hubmark",
+    "title": "조건에 맞는 것 같은데 마커가 사라졌어요",
+    "scope": "Driver Hub 449 마커 점검",
+    "kind": "자사 사용 안내",
+    "reviewed": "2026-12-30",
+    "answer": "안전하게 정차한 후 승인 상태와 선택한 플랫폼을 확인하세요. 접근성 및 다른 앱 위 표시 권한을 점검하고 사용자 종료 상태라면 실행 재개를 누르세요. 콜 조건을 충족하지 않을 때도 마커가 보이지 않을 수 있습니다.",
+    "source": "QAgentLabs",
+    "url": "https://www.qagentlabs.com/driver-hub",
+    "evidence": [
+      {
+        "source": "QAgentLabs",
+        "url": "https://www.qagentlabs.com/driver-hub",
+        "scope": "Driver Hub Android 자사 사용 안내"
+      }
+    ],
+    "match_all": [
+      [
+        "마커",
+        "오버레이",
+        "큰버튼",
+        "사용자종료"
+      ],
+      [
+        "안보",
+        "안떠",
+        "안나",
+        "사라",
+        "멈",
+        "실행재개",
+        "안뜨"
+      ]
+    ],
+    "words": "조건에맞는것같은데마커가사라졌어요|마커안보|마커안떠|마커안나|오버레이안보|오버레이안떠|오버레이안나"
+  },
+  {
+    "id": "tjoin",
+    "title": "티맵 기사 등록과 보험심사 결과 확인",
+    "scope": "티맵 대리 기사 지원",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "먼저 TMAP 앱에서 운전점수 보유 여부를 확인하세요. 기사 앱에서 본인 확인을 거쳐 면허증과 프로필·본인 인증 사진을 등록합니다. 심사 결과는 앱 알림에서 확인하고 등록 후 운행과 정산 정보를 입력하세요.",
+    "source": "티맵모빌리티",
+    "url": "https://tmapmobility.com/pc/html/safeDriver/index.html",
+    "evidence": [
+      {
+        "source": "티맵모빌리티",
+        "url": "https://tmapmobility.com/pc/html/safeDriver/index.html",
+        "scope": "기사 지원과 심사 안내"
+      }
+    ],
+    "match_all": [
+      [
+        "티맵",
+        "tmap"
+      ],
+      [
+        "등록",
+        "가입",
+        "심사",
+        "지원서",
+        "준비물",
+        "운전점수"
+      ]
+    ],
+    "words": "티맵기사등록과보험심사결과확인|티맵등록|티맵가입|티맵심사|tmap등록|tmap가입|tmap심사"
+  },
+  {
+    "id": "tperm",
+    "title": "티맵에서 주변 콜과 알림에 쓰는 권한",
+    "scope": "티맵 대리 기사 앱",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "티맵 대리 기사 앱은 주변 콜을 찾는 데 위치를, 콜과 공지를 알리는 데 알림 권한을 사용합니다. 주변 콜 목록과 소리 문제를 나눠 해당 권한을 확인하세요.",
+    "source": "티맵모빌리티 Google Play",
+    "url": "https://play.google.com/store/apps/details?gl=kr&hl=ko&id=com.tmapmobility.drive.driver",
+    "evidence": [
+      {
+        "source": "티맵모빌리티 Google Play",
+        "url": "https://play.google.com/store/apps/details?gl=kr&hl=ko&id=com.tmapmobility.drive.driver",
+        "scope": "기사 앱의 비용 및 권한 안내"
+      }
+    ],
+    "match_all": [
+      [
+        "티맵",
+        "tmap"
+      ],
+      [
+        "알림",
+        "주변콜",
+        "위치권한",
+        "소리"
+      ]
+    ],
+    "words": "티맵에서주변콜과알림에쓰는권한|티맵알림|티맵주변콜|티맵위치권한|tmap알림|tmap주변콜|tmap위치권한"
+  },
+  {
+    "id": "kjoin",
+    "title": "카카오 대리 기사로 처음 신청할 때",
+    "scope": "카카오 T 대리 기사 지원",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "기사용 앱의 본인 인증 후 면허증 제출, 약관 확인, 프로필 등록과 보험 가입설계 동의 절차를 진행합니다. 서류 제출만으로 기사 승인이 확정되지는 않습니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=51",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=51",
+        "scope": "대리 기사 지원"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "처음가입",
+        "기사지원",
+        "기사등록",
+        "가입절차",
+        "신청서류",
+        "등록준비"
+      ]
+    ],
+    "words": "카카오대리기사로처음신청할때|카카오처음가입|카카오기사지원|카카오기사등록"
+  },
+  {
+    "id": "krenew",
+    "title": "면허증 재발급 후 앱 정보 갱신",
+    "scope": "카카오 T 대리 기사 앱",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "기사용 앱 메뉴에서 내 정보로 들어가 운전면허증 갱신을 선택하고 새 면허증을 등록하세요. 확인 절차가 있으므로 제출과 승인 완료를 구분하세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=52",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=52",
+        "scope": "기사 앱 배정과 정보 갱신"
+      }
+    ],
+    "match_all": [
+      [
+        "면허",
+        "면허증"
+      ],
+      [
+        "갱신",
+        "재발급"
+      ],
+      [
+        "카카오"
+      ]
+    ],
+    "words": "면허증재발급후앱정보갱신"
+  },
+  {
+    "id": "knum",
+    "title": "기사 앱에서 등록한 번호를 바꾸려면",
+    "scope": "카카오 T 대리 등록 회선 변경",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "아이폰은 내 정보에서 번호를 변경하고 인증합니다. 안드로이드는 공식 안내에 새 번호 인증과 면허 등록, 최초 가입 번호 입력 절차가 있습니다. 기존 회선에 접근할 수 없다면 먼저 기사 지원에 문의하세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=52",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=52",
+        "scope": "기사 휴대폰 변경 절차"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "번호변경",
+        "번호바",
+        "번호를바",
+        "번호교체",
+        "기기변경",
+        "회선변경"
+      ]
+    ],
+    "words": "기사앱에서등록한번호를바꾸려면|카카오번호변경|카카오번호바|카카오번호를바"
+  },
+  {
+    "id": "kreturn",
+    "title": "탈퇴했다가 다시 일할 때",
+    "scope": "카카오 T 대리 재가입",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "운행 이력이 있으면 공식 안내상 탈퇴 후 50일이 지나야 재가입할 수 있습니다. 다시 신청할 때도 서류 제출과 보험심사를 거칩니다. 실제 신청 가능일은 앱에서 확인하세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=51",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=51",
+        "scope": "대리 기사 지원"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "재가입",
+        "탈퇴후",
+        "다시가입"
+      ]
+    ],
+    "words": "탈퇴했다가다시일할때|카카오재가입|카카오탈퇴후|카카오다시가입"
+  },
+  {
+    "id": "kmanual",
+    "title": "수동 기어 차량 배정 설정",
+    "scope": "카카오 T 대리 수동변속기",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "최종 승인 뒤 기사용 앱에서 수동변속기 운전 가능 여부를 실제 능력에 맞게 설정하세요. 고객이 등록한 차량 정보도 배정에 쓰이므로 현장 차량이 다르면 출발 전에 확인하세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=51",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=51",
+        "scope": "대리 기사 지원"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "수동기어",
+        "수동차",
+        "수동변속",
+        "스틱차",
+        "수동차량"
+      ]
+    ],
+    "words": "수동기어차량배정설정|카카오수동기어|카카오수동차|카카오수동변속"
+  },
+  {
+    "id": "kready",
+    "title": "출근했는데 콜카드가 안 보여요",
+    "scope": "카카오 T 대리 콜 수신",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "기사용 앱에서 출근 처리 뒤 콜 대기 상태인지 확인하세요. GPS가 꺼져 있으면 위치 기반 서비스를 이용할 수 없습니다. 카드 수신 조건을 맞춰도 개별 콜의 배정 성공까지 보장되지는 않습니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=52",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=52",
+        "scope": "기사 앱 배정과 정보 갱신"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "콜카드",
+        "출근",
+        "콜대기",
+        "콜안",
+        "콜이안",
+        "gps"
+      ],
+      [
+        "안보",
+        "안떠",
+        "안와",
+        "안뜨",
+        "안오",
+        "안받",
+        "안나",
+        "수신",
+        "못받",
+        "꺼",
+        "출근"
+      ]
+    ],
+    "words": "출근했는데콜카드가안보여요"
+  },
+  {
+    "id": "kcard",
+    "title": "수락 전에 카드콜인지 현금콜인지 구별",
+    "scope": "카카오 T 대리 콜 선택",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "콜카드의 결제수단 표시에서 카드인지 현금인지 먼저 확인하세요. 표시 금액만으로 결제 방식을 추측하지 마세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=52",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=52",
+        "scope": "기사 앱 배정과 정보 갱신"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "카드콜",
+        "현금콜",
+        "결제수단"
+      ],
+      [
+        "구분",
+        "확인",
+        "구별",
+        "어디",
+        "표시"
+      ]
+    ],
+    "words": "수락전에카드콜인지현금콜인지구별"
+  },
+  {
+    "id": "kmulti",
+    "title": "다른 업체 앱도 같이 써도 되나요",
+    "scope": "카카오 T 대리 병행 운행",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "카카오 T 안내에서는 다른 대리업체와 병행할 수 있습니다. 다만 다른 콜을 받기 위해 이미 배정된 카카오 콜을 취소하면 불이익이 생길 수 있습니다. 취소 횟수에 따른 제재 수치는 여기서 판단하지 않습니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=50",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=50",
+        "scope": "기사 업무환경"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "병행",
+        "다른업체",
+        "다른앱도",
+        "동시배정",
+        "두콜",
+        "두업체",
+        "다른콜",
+        "같이써"
+      ]
+    ],
+    "words": "다른업체앱도같이써도되나요|카카오병행|카카오다른업체|카카오다른앱도"
+  },
+  {
+    "id": "karea",
+    "title": "타지역에서도 일할 수 있나요",
+    "scope": "카카오 T 대리 운행 지역",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "일반 대리는 전국 이용으로 안내되지만 프리미엄콜은 주로 수도권에서 제공됩니다. 프리미엄 운행 가능 지역은 앱 공지에서 확인하세요. 지역 내 실제 콜 수를 예측하는 정보는 아닙니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=50",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=50",
+        "scope": "기사 업무환경"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "타지역",
+        "전국",
+        "지방",
+        "프리미엄지역",
+        "서비스지역",
+        "운행지역"
+      ]
+    ],
+    "words": "타지역에서도일할수있나요|카카오타지역|카카오전국|카카오지방"
+  },
+  {
+    "id": "kshift",
+    "title": "본업이 끝난 뒤에도 정해진 출근일이 있나요",
+    "scope": "카카오 T 대리 운행 시간",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "카카오 T 대리 업무환경 안내는 운행할 날과 시간을 기사가 정할 수 있다고 설명합니다. 특정 시간대의 배정량이나 수입까지 정해지는 것은 아닙니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=50",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=50",
+        "scope": "기사 업무환경"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "운행일",
+        "출근일",
+        "근무시간",
+        "출근시간",
+        "운행시간제한",
+        "부업",
+        "본업"
+      ]
+    ],
+    "words": "본업이끝난뒤에도정해진출근일이있나요|카카오운행일|카카오출근일|카카오근무시간"
+  },
+  {
+    "id": "pickstart",
+    "title": "픽커의 대리 버튼을 누를 수 없을 때",
+    "scope": "카카오 T 픽커 대리 모드",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "픽커에서 시작하기를 누르고 오더 목록 상단의 대리를 선택합니다. 같은 기사의 카카오 T 대리기사 앱이 출근 또는 정지 상태이면 이 버튼을 쓸 수 없으니 앱 상태부터 확인하세요.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "버튼",
+        "시작",
+        "대리모드",
+        "대리안"
+      ]
+    ],
+    "words": "픽커의대리버튼을누를수없을때|픽커버튼|픽커시작|픽커대리모드"
+  },
+  {
+    "id": "pickother",
+    "title": "다른 기사에게 배정된 콜을 대신 맡아도 되나요",
+    "scope": "카카오 T 픽커 주문 주체",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "픽커 운행 안내는 다른 기사가 받은 콜을 보험 미적용 사례로 구분합니다. 본인이 수락한 오더인지 확인하고, 다르면 운행 전 운영센터에 문의하세요.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "다른기사",
+        "대신운행",
+        "대신수행",
+        "타인콜",
+        "다른사람콜"
+      ]
+    ],
+    "words": "다른기사에게배정된콜을대신맡아도되나요|픽커다른기사|픽커대신운행|픽커대신수행"
+  },
+  {
+    "id": "pickcancel",
+    "title": "고객이 나타났는데 콜이 이미 취소됐어요",
+    "scope": "카카오 T 픽커 취소된 콜",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "취소된 주문으로 그대로 출발하지 마세요. 운영센터에 재배정을 요청하고 유효한 주문이 다시 연결됐는지 확인하세요.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "취소된",
+        "취소됐",
+        "재배정",
+        "취소후",
+        "취소했"
+      ]
+    ],
+    "words": "고객이나타났는데콜이이미취소됐어요|픽커취소된|픽커취소됐|픽커재배정"
+  },
+  {
+    "id": "pickstarttrip",
+    "title": "배정을 받으면 운행 시작 처리도 된 건가요",
+    "scope": "카카오 T 픽커 출발 직전",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "수락과 운행 시작은 별도 단계입니다. 출발하기 전에 운행 시작 조작을 완료하세요. 픽커 안내는 시작 처리 없이 운행한 경우를 보험 미적용 사례에 포함합니다.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "운행시작",
+        "시작처리",
+        "출발전"
+      ]
+    ],
+    "words": "배정을받으면운행시작처리도된건가요|픽커운행시작|픽커시작처리|픽커출발전"
+  },
+  {
+    "id": "meet",
+    "title": "배정 뒤 주차장 입구에서 고객 만나기",
+    "scope": "카카오 T 픽커 현장 만남",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "배정 화면의 출발 위치와 목적지를 확인한 뒤 앱 전화나 메시지로 예상 도착 시간과 만날 입구를 맞추세요. 현장에 도착하면 앱의 출발지 도착 처리를 하세요.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "만남",
+        "만나",
+        "도착처리",
+        "입구",
+        "첫통화",
+        "연락방법",
+        "주차장위치"
+      ]
+    ],
+    "words": "배정뒤주차장입구에서고객만나기|픽커만남|픽커만나|픽커도착처리"
+  },
+  {
+    "id": "absent",
+    "title": "현장에서 고객이 전화를 받지 않아요",
+    "scope": "카카오 T 픽커 연락 두절",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "픽커 안내는 통화를 최대 세 차례 시도하고 주변에서 만남을 시도한 뒤에도 연결되지 않으면 목록 상단의 배정 취소를 이용하도록 합니다. 다른 플랫폼의 취소 기준으로 쓰지 마세요.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "연락두절",
+        "연락이안",
+        "전화안",
+        "전화받",
+        "전화를안",
+        "연락안",
+        "부재중"
+      ]
+    ],
+    "words": "현장에서고객이전화를받지않아요|픽커연락두절|픽커연락이안|픽커전화안"
+  },
+  {
+    "id": "route",
+    "title": "경유 요청을 받으면 앱에서 어떻게 처리하나요",
+    "scope": "카카오 T 대리 경유와 변경",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "출발 전 일반 콜은 기사 앱의 경유 요청 메뉴에서 등록하고, 제휴콜은 상황실에 추가 가능 여부를 확인하세요. 운행 중 요금 조정은 파트너 운영센터에 문의합니다. VIP는 완료 시 경유 또는 도착지 변경을 반영하는 절차가 있습니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+        "scope": "기사 요금 및 정산"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "경유",
+        "목적지변경",
+        "도착지변경",
+        "도착지가바"
+      ]
+    ],
+    "words": "경유요청을받으면앱에서어떻게처리하나요|카카오경유|카카오목적지변경|카카오도착지변경"
+  },
+  {
+    "id": "adjust",
+    "title": "낯선 차의 시트와 내비를 조작하기 전",
+    "scope": "카카오 T 픽커 차량 인수",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "출발 전에 좌석과 거울, 차량 내비 설정을 바꿔도 되는지 먼저 물으세요. 같은 브랜드여도 조작법이 다를 수 있으므로 모르는 장치는 고객에게 확인하고 휴대폰은 시야를 가리지 않게 거치하세요.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "좌석",
+        "시트",
+        "거울",
+        "처음보는차",
+        "낯선차",
+        "조작법",
+        "내비조작"
+      ]
+    ],
+    "words": "낯선차의시트와내비를조작하기전|픽커좌석|픽커시트|픽커거울"
+  },
+  {
+    "id": "parking",
+    "title": "주차가 끝나기 전에 결제 요청해도 되나요",
+    "scope": "카카오 T 픽커 완료 순서",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "적법하고 안전한 장소에 주차를 끝낸 다음 앱의 주차완료 및 결제요청 단계로 넘어가세요. 고객 요청이 있어도 주정차 금지 구역을 피하세요.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "주차완료",
+        "결제요청",
+        "완료버튼",
+        "주차전",
+        "주차가끝",
+        "운행종료"
+      ]
+    ],
+    "words": "주차가끝나기전에결제요청해도되나요|픽커주차완료|픽커결제요청|픽커완료버튼"
+  },
+  {
+    "id": "leave",
+    "title": "손님 차에서 내리기 직전 무엇을 확인하나요",
+    "scope": "카카오 T 픽커 하차 점검",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "주차 후 차량의 주차 상태와 시동·조명, 열린 창문을 확인하세요. 사용한 물건은 원래 자리에 두고 기사 본인의 휴대품도 챙기세요.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "내리기",
+        "하차",
+        "소지품",
+        "창문",
+        "라이트",
+        "시동끄"
+      ]
+    ],
+    "words": "손님차에서내리기직전무엇을확인하나요|픽커내리기|픽커하차|픽커소지품"
+  },
+  {
+    "id": "handover",
+    "title": "술을 마신 고객이 직접 주차하겠다고 하면",
+    "scope": "카카오 T 픽커 운행 중단 요청",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "고객이 직접 운전하겠다며 종료를 요구하거나 더 진행하기 어려운 길이라면 안전하게 멈추고 운영센터에 상황을 알리세요. 고객에게 운전을 넘기거나 임의로 종료해도 된다는 뜻이 아닙니다.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "직접주차",
+        "직접운전",
+        "손님이주차",
+        "고객이주차",
+        "운행중단"
+      ]
+    ],
+    "words": "술을마신고객이직접주차하겠다고하면|픽커직접주차|픽커직접운전|픽커손님이주차"
+  },
+  {
+    "id": "dispute",
+    "title": "무리한 경유 요구나 언쟁이 계속되면",
+    "scope": "카카오 T 픽커 고객 응대",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "거절 의사를 밝혀도 경유 요구가 계속되면 현장을 임의로 떠나지 말고 운영센터에 종료 의사를 전달하세요. 위협이나 폭행이 있으면 안전을 우선하고 즉시 경찰에 신고하세요.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "경유강요",
+        "경유요구",
+        "언쟁",
+        "말다툼",
+        "폭언",
+        "폭행",
+        "협박",
+        "분쟁"
+      ]
+    ],
+    "words": "무리한경유요구나언쟁이계속되면|픽커경유강요|픽커경유요구|픽커언쟁"
+  },
+  {
+    "id": "claim",
+    "title": "사고와 요금 분쟁은 어디에 접수하나요",
+    "scope": "카카오 T 픽커 사고 접수",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "사고가 나면 먼저 안전을 확보하고 필요한 긴급 신고를 하세요. 이후 앱의 사고·기타문의 메뉴에서 사고 접수는 보험사로, 고객과의 분쟁은 운영센터로 연결합니다.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "사고접수",
+        "사고신고",
+        "보험사연결",
+        "사고문의"
+      ]
+    ],
+    "words": "사고와요금분쟁은어디에접수하나요|픽커사고접수|픽커사고신고|픽커보험사연결"
+  },
+  {
+    "id": "carblocked",
+    "title": "고객 차량이 고장 나 출차할 수 없을 때",
+    "scope": "카카오 T 대리 고객 앱",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "시동 불량 등으로 출차 자체가 어렵다면 고객에게 운행할 수 없는 사유를 설명하세요. 고객용 안내에서는 이미 도착한 기사와 이야기한 뒤 고객이 호출을 취소하도록 합니다. 취소비 지급 여부는 별도 확인 대상입니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=26",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=26",
+        "scope": "대리 고객의 운행 중 문의"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "출차불가",
+        "출차가안",
+        "차량고장",
+        "시동안",
+        "시동이안"
+      ]
+    ],
+    "words": "고객차량이고장나출차할수없을때|카카오출차불가|카카오출차가안|카카오차량고장"
+  },
+  {
+    "id": "forgot",
+    "title": "운행이 끝난 뒤 고객이 기사와 다시 연락하려면",
+    "scope": "카카오 T 대리 고객 앱",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "고객은 카카오 T의 내 정보에서 이용기록을 열고 해당 운행의 기사 통화 기능을 찾을 수 있습니다. 고객용 안내에 따르면 운행 완료 후 72시간 이내에만 가능합니다. 기사 연락처를 직접 제공하지 않습니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=26",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=26",
+        "scope": "대리 고객의 운행 중 문의"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "운행후",
+        "운행끝",
+        "완료후",
+        "운행이끝",
+        "이용기록"
+      ],
+      [
+        "연락",
+        "통화",
+        "분실",
+        "전화"
+      ]
+    ],
+    "words": "운행이끝난뒤고객이기사와다시연락하려면"
+  },
+  {
+    "id": "fee",
+    "title": "기사 앱 이용료와 운행 수수료는 같은 비용인가요",
+    "scope": "카카오 T·티맵 대리 기사 앱",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "카카오 T 기사 앱은 중개 수수료 외에 프로그램비·관리비·별도 보험료·취소 수수료를 받지 않는다고 설명합니다. 티맵 기사 앱도 운행 수수료 외 추가 비용이 없다고 안내합니다. 제휴 계약이나 개별 정산의 실제 공제율은 이 설명만으로 계산할 수 없습니다.",
+    "source": "카카오모빌리티 Google Play",
+    "url": "https://play.google.com/store/apps/details?hl=ko&id=com.kakao.wheel.driver",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 Google Play",
+        "url": "https://play.google.com/store/apps/details?hl=ko&id=com.kakao.wheel.driver",
+        "scope": "기사 앱의 비용 및 요금 방식"
+      },
+      {
+        "source": "티맵모빌리티 Google Play",
+        "url": "https://play.google.com/store/apps/details?gl=kr&hl=ko&id=com.tmapmobility.drive.driver",
+        "scope": "기사 앱의 비용 및 권한 안내"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오",
+        "티맵",
+        "tmap"
+      ],
+      [
+        "수수료",
+        "프로그램비",
+        "관리비",
+        "이용료",
+        "추가비용",
+        "고정비"
+      ]
+    ],
+    "words": "기사앱이용료와운행수수료는같은비용인가요|카카오수수료|카카오프로그램비|카카오관리비|티맵수수료|티맵프로그램비|티맵관리비"
+  },
+  {
+    "id": "meter",
+    "title": "미터 요금과 추천 요금의 차이",
+    "scope": "카카오 T 대리 요금 유형",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "미터 방식은 실제 이동 거리와 시간에 따라 달라집니다. AI 추천 요금은 예상 거리와 시간, 호출 수요와 주변 기사 수 등을 반영해 제시하는 확정형 요금입니다. 운행 전 해당 콜이 어느 방식인지 확인하세요.",
+    "source": "카카오모빌리티 Google Play",
+    "url": "https://play.google.com/store/apps/details?hl=ko&id=com.kakao.wheel.driver",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 Google Play",
+        "url": "https://play.google.com/store/apps/details?hl=ko&id=com.kakao.wheel.driver",
+        "scope": "기사 앱의 비용 및 요금 방식"
+      },
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=27",
+        "scope": "고객 결제 내역과 변경"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "미터",
+        "요금방식",
+        "추천요금",
+        "ai요금",
+        "확정요금"
+      ]
+    ],
+    "words": "미터요금과추천요금의차이|카카오미터|카카오요금방식|카카오추천요금"
+  },
+  {
+    "id": "income",
+    "title": "콜 금액 전부가 기사 수입인가요",
+    "scope": "카카오 T 대리 수입 항목",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "카카오 T는 운행료에서 중개 서비스 이용료를 제외한 금액을 기사 소득으로 안내합니다. 여기에 본인이 부담한 이동비까지 공제됐다고 보지 말고 실제 지출은 따로 대조하세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=50",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=50",
+        "scope": "기사 업무환경"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "실수입",
+        "순수입",
+        "남는돈",
+        "기사소득",
+        "수입계산",
+        "기사수입"
+      ]
+    ],
+    "words": "콜금액전부가기사수입인가요|카카오실수입|카카오순수입|카카오남는돈"
+  },
+  {
+    "id": "waitpay",
+    "title": "출발지에서 기다리면 대기료가 붙나요",
+    "scope": "카카오 T 대리 출발지 대기",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "일반 호출에는 별도 대기요금을 청구하지 않는다고 안내합니다. VIP 호출은 기사 앱의 대기 버튼을 이용해 계산하므로 먼저 상품 유형을 확인하세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+        "scope": "기사 요금 및 정산"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "대기비",
+        "대기료",
+        "대기요금",
+        "기다리면"
+      ]
+    ],
+    "words": "출발지에서기다리면대기료가붙나요|카카오대기비|카카오대기료|카카오대기요금"
+  },
+  {
+    "id": "toll",
+    "title": "운행 중 톨비는 누가 부담하나요",
+    "scope": "카카오 T 일반 대리 통행료",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "일반 대리의 통행료는 원칙적으로 고객 부담입니다. 별도 언급이 없는 제휴 탁송은 요금에 톨비가 포함된다는 별도 안내가 있으니 일반 대리와 구별해 발주사에 확인하세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+        "scope": "기사 요금 및 정산"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "톨비",
+        "통행료",
+        "톨게이트",
+        "고속도로비"
+      ]
+    ],
+    "words": "운행중톨비는누가부담하나요|카카오톨비|카카오통행료|카카오톨게이트"
+  },
+  {
+    "id": "parkingfee",
+    "title": "출차 주차비나 기름값을 먼저 내 달라고 하면",
+    "scope": "카카오 T 대리 부대비용",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "주차료와 주유비는 고객이 부담하는 항목입니다. 출발 전에 주차비를 대신 내 달라는 요청을 받으면 고객이 직접 정산하도록 안내하세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+        "scope": "기사 요금 및 정산"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "주차비",
+        "주차료",
+        "주유비",
+        "기름값",
+        "대납"
+      ]
+    ],
+    "words": "출차주차비나기름값을먼저내달라고하면|카카오주차비|카카오주차료|카카오주유비"
+  },
+  {
+    "id": "pay",
+    "title": "카드 승인이 실패했는데 현금을 또 받을까요",
+    "scope": "카카오 T 대리·픽커 카드 결제",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "카드콜 결제 실패를 이유로 현금을 다시 받지 마세요. 고객 앱에서 카드를 바꿔 재결제할 수 있으며 기사에게는 포인트가 지급된다는 안내입니다. 제휴콜은 상황실에 문의하세요. 처음부터 현금 오더인 경우와 구분합니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+        "scope": "기사 요금 및 정산"
+      },
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오",
+        "픽커"
+      ],
+      [
+        "카드실패",
+        "결제실패",
+        "승인실패",
+        "카드가안",
+        "결제가안",
+        "카드결제가",
+        "카드승인",
+        "카드안",
+        "현금도",
+        "현금다시",
+        "이중결제"
+      ]
+    ],
+    "words": "카드승인이실패했는데현금을또받을까요|카카오카드실패|카카오결제실패|카카오승인실패|픽커카드실패|픽커결제실패|픽커승인실패"
+  },
+  {
+    "id": "receipt",
+    "title": "고객이 거래확인증을 요청할 때",
+    "scope": "카카오 T 대리 고객 앱",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "고객이 자기 앱의 내 정보에서 이용기록을 열고 해당 운행을 선택하면 거래확인증 발급 메뉴를 이용할 수 있습니다. 거래확인증과 세법상 증빙의 효력을 동일하게 안내하지 마세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=27",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=27",
+        "scope": "고객 결제 내역과 변경"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "거래확인",
+        "영수증",
+        "증빙",
+        "운행확인서"
+      ]
+    ],
+    "words": "고객이거래확인증을요청할때|카카오거래확인|카카오영수증|카카오증빙"
+  },
+  {
+    "id": "reprice",
+    "title": "길을 잘못 들어 예상 요금보다 많이 나왔다면",
+    "scope": "카카오 T 대리 요금 조정",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "요금을 임의로 바꾸지 말고 기사 챗봇이나 상담톡을 통해 변경을 접수하세요. 제휴콜은 상황실에 문의합니다. 접수가 곧 변경 승인을 뜻하지 않습니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+        "scope": "기사 요금 및 정산"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "요금조정",
+        "요금변경",
+        "예상요금",
+        "길을잘못",
+        "과다요금",
+        "요금이더"
+      ]
+    ],
+    "words": "길을잘못들어예상요금보다많이나왔다면|카카오요금조정|카카오요금변경|카카오예상요금"
+  },
+  {
+    "id": "tip",
+    "title": "고객이 먼저 팁을 주면 받을 수 있나요",
+    "scope": "카카오 T 대리 추가 금액",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "카카오 T 안내에서는 고객이 자발적으로 주는 팁은 받을 수 있습니다. 기사 쪽에서 먼저 운행료 외의 추가 비용을 요구하지 마세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=53",
+        "scope": "기사 요금 및 정산"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "팁",
+        "추가금요구",
+        "추가요금요구"
+      ]
+    ],
+    "words": "고객이먼저팁을주면받을수있나요|카카오팁|카카오추가금요구|카카오추가요금요구"
+  },
+  {
+    "id": "coupon",
+    "title": "호출 뒤 결제 카드나 쿠폰을 바꾸려면",
+    "scope": "카카오 T 대리 고객 앱",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "카드 결제로 호출했다면 고객이 이용 중 화면에서 카드나 쿠폰을 바꿀 수 있습니다. 현금으로 호출했다면 같은 방식으로 카드 변경이나 쿠폰 사용이 어렵습니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=27",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=27",
+        "scope": "고객 결제 내역과 변경"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "쿠폰",
+        "카드변경",
+        "결제카드바",
+        "결제카드변경"
+      ]
+    ],
+    "words": "호출뒤결제카드나쿠폰을바꾸려면|카카오쿠폰|카카오카드변경|카카오결제카드바"
+  },
+  {
+    "id": "rent",
+    "title": "손님이 빌린 렌터카를 운전하기 전에",
+    "scope": "카카오 T 대리 렌터카",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "임대차계약에서 대리기사를 운전 가능 범위에 포함했는지 확인하세요. 필요한 경우 고객에게 계약서 확인을 요청할 수 있습니다. 차량 번호판만 보고 운행 여부를 정하지 마세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=24",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=24",
+        "scope": "대리 서비스와 차량 조건"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "렌터카",
+        "렌트카",
+        "빌린차",
+        "대여차"
+      ],
+      [
+        "운전",
+        "운행",
+        "빌린",
+        "계약",
+        "대리"
+      ]
+    ],
+    "words": "손님이빌린렌터카를운전하기전에"
+  },
+  {
+    "id": "replacement",
+    "title": "사고 수리 동안 대차 신청은 어디에 하나요",
+    "scope": "카카오 T 멤버스 대체 이동 지원",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "카카오 T 멤버스의 렌터카 지원 대상인지 먼저 확인하세요. 대리 운행 중 사고로 고객 차량을 자차 담보로 수리할 때 고객이 카카오 T 고객센터에 대차를 문의할 수 있습니다. 개별 지급 여부는 고객센터에서 확인하세요.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=238",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=238",
+        "scope": "카카오 T 멤버스 대차 신청"
+      }
+    ],
+    "match_all": [
+      [
+        "멤버스"
+      ],
+      [
+        "대차",
+        "렌터카지원",
+        "렌트비",
+        "대체차"
+      ]
+    ],
+    "words": "사고수리동안대차신청은어디에하나요|멤버스대차|멤버스렌터카지원|멤버스렌트비"
+  },
+  {
+    "id": "consign",
+    "title": "고객이 타지 않고 차만 보내려 할 때",
+    "scope": "일반 대리·픽커 탁송 구분",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "카카오 T 일반 대리는 고객 동승을 전제로 합니다. 픽커 안내에서는 고객이 타지 않는 운행에 대해 탁송 보험 보유와 탁송 콜 수락을 함께 요구합니다. 일반 대리콜을 임의로 바꾸거나 개별 보험 보상을 확정할 수 없습니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=24",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=24",
+        "scope": "대리 서비스와 차량 조건"
+      },
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오",
+        "픽커"
+      ],
+      [
+        "차만",
+        "차량만",
+        "동승없이",
+        "동승하지",
+        "탁송차이",
+        "탁송구분",
+        "고객없이"
+      ]
+    ],
+    "words": "고객이타지않고차만보내려할때|카카오차만|카카오차량만|카카오동승없이|픽커차만|픽커차량만|픽커동승없이"
+  },
+  {
+    "id": "fuel",
+    "title": "운행 중 주유를 부탁받았는데 유종을 모르면",
+    "scope": "카카오 T 픽커 주유 요청",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "고객에게 차량에 맞는 연료를 확인하세요. 확인이 어려우면 직원이 있는 주유소를 이용하고, 확인 전에는 임의로 넣지 마세요.",
+    "source": "카카오모빌리티 파트너플레이스",
+    "url": "https://partner.kakaomobility.com/guide/picker/5",
+    "evidence": [
+      {
+        "source": "카카오모빌리티 파트너플레이스",
+        "url": "https://partner.kakaomobility.com/guide/picker/5",
+        "scope": "픽커로 대리 수행하기"
+      }
+    ],
+    "match_all": [
+      [
+        "픽커"
+      ],
+      [
+        "유종",
+        "주유요청",
+        "주유부탁",
+        "기름종류",
+        "혼유"
+      ]
+    ],
+    "words": "운행중주유를부탁받았는데유종을모르면|픽커유종|픽커주유요청|픽커주유부탁"
+  },
+  {
+    "id": "bt",
+    "title": "음악은 이어폰에 나오는데 통화만 휴대폰에서 들릴 때",
+    "scope": "Android 블루투스",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "안전하게 정차한 상태에서 연결된 기기의 블루투스 설정을 열고 해당 이어폰의 휴대전화 오디오가 켜져 있는지 확인하세요. 음악 재생과 통화 연결은 따로 확인합니다.",
+    "source": "Google Android 고객센터",
+    "url": "https://support.google.com/android/answer/9769184?hl=ko",
+    "evidence": [
+      {
+        "source": "Google Android 고객센터",
+        "url": "https://support.google.com/android/answer/9769184?hl=ko",
+        "scope": "통화 오디오 연결"
+      }
+    ],
+    "match_all": [
+      [
+        "이어폰",
+        "블루투스"
+      ],
+      [
+        "전화",
+        "통화"
+      ]
+    ],
+    "words": "음악은이어폰에나오는데통화만휴대폰에서들릴때|이어폰전화|이어폰통화|블루투스전화|블루투스통화"
+  },
+  {
+    "id": "alerts",
+    "title": "목록에는 콜이 있는데 소리가 안 날 때",
+    "scope": "Android 알림",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "기기 설정의 알림에서 해당 기사 앱이 허용됐는지 보고, 해당 알림 유형의 소리와 진동 설정도 살펴보세요. 알림 기록을 지원하는 기기라면 최근 수신 여부도 확인할 수 있습니다.",
+    "source": "Google Android 고객센터",
+    "url": "https://support.google.com/android/answer/9079661?hl=ko",
+    "evidence": [
+      {
+        "source": "Google Android 고객센터",
+        "url": "https://support.google.com/android/answer/9079661?hl=ko",
+        "scope": "앱별 알림 설정"
+      }
+    ],
+    "match_all": [
+      [
+        "안드로이드",
+        "갤럭시",
+        "휴대폰",
+        "스마트폰",
+        "콜"
+      ],
+      [
+        "알림소리",
+        "소리안",
+        "소리가안",
+        "무음",
+        "진동만"
+      ]
+    ],
+    "words": "목록에는콜이있는데소리가안날때|안드로이드알림소리|안드로이드소리안|안드로이드소리가안|갤럭시알림소리|갤럭시소리안|갤럭시소리가안"
+  },
+  {
+    "id": "sleep",
+    "title": "화면을 끈 뒤 픽셀에서 알림이 멎을 때",
+    "scope": "Google Pixel 최대 절전",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "최대 절전 모드에서 일시중지된 앱은 알림을 보내지 않습니다. 절전 상태와 해당 앱이 일시중지됐는지 먼저 보세요. 다른 제조사의 절전 설정은 메뉴와 동작이 다를 수 있습니다.",
+    "source": "Google Pixel 고객센터",
+    "url": "https://support.google.com/pixelphone/answer/6187458?hl=ko-kr",
+    "evidence": [
+      {
+        "source": "Google Pixel 고객센터",
+        "url": "https://support.google.com/pixelphone/answer/6187458?hl=ko-kr",
+        "scope": "최대 절전 시 앱 동작"
+      }
+    ],
+    "match_all": [
+      [
+        "픽셀",
+        "pixel"
+      ],
+      [
+        "절전",
+        "알림",
+        "화면끄",
+        "화면을끄"
+      ]
+    ],
+    "words": "화면을끈뒤픽셀에서알림이멎을때|픽셀절전|픽셀알림|픽셀화면끄|pixel절전|pixel알림|pixel화면끄"
+  },
+  {
+    "id": "net",
+    "title": "앱 여러 개에서 동시에 인터넷이 안 될 때",
+    "scope": "Android 데이터 연결",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "안전한 곳에 멈춘 뒤 휴대폰을 다시 시작하세요. 계속 안 되면 와이파이와 모바일 데이터를 바꿔 각각 연결되는지 비교하세요. 한쪽에서만 문제가 생기는지 구분할 수 있습니다.",
+    "source": "Google Android 고객센터",
+    "url": "https://support.google.com/android/answer/2651367?hl=ko",
+    "evidence": [
+      {
+        "source": "Google Android 고객센터",
+        "url": "https://support.google.com/android/answer/2651367?hl=ko",
+        "scope": "데이터 연결 진단"
+      }
+    ],
+    "match_all": [
+      [
+        "안드로이드",
+        "인터넷",
+        "데이터",
+        "와이파이",
+        "통신"
+      ],
+      [
+        "연결안",
+        "끊",
+        "안돼",
+        "안되",
+        "오류",
+        "먹통",
+        "안터"
+      ]
+    ],
+    "words": "앱여러개에서동시에인터넷이안될때|안드로이드연결안|안드로이드끊|안드로이드안돼|인터넷연결안|인터넷끊|인터넷안돼"
+  },
+  {
+    "id": "err",
+    "title": "앱 하나만 반복해서 꺼지면",
+    "scope": "Android 앱 오류",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "운행 중이 아닌 때 기기를 다시 시작하고 운영체제와 해당 앱에 업데이트가 있는지 확인하세요. 각 단계 뒤에 다시 실행해 어느 단계에서 문제가 사라지는지 확인합니다.",
+    "source": "Google Android 고객센터",
+    "url": "https://support.google.com/android/answer/2668665?hl=ko",
+    "evidence": [
+      {
+        "source": "Google Android 고객센터",
+        "url": "https://support.google.com/android/answer/2668665?hl=ko",
+        "scope": "앱 오류 진단"
+      }
+    ],
+    "match_all": [
+      [
+        "앱",
+        "어플"
+      ],
+      [
+        "튕",
+        "강제종료",
+        "계속꺼",
+        "반복종료",
+        "자꾸꺼",
+        "실행안",
+        "실행이안"
+      ]
+    ],
+    "words": "앱하나만반복해서꺼지면|앱튕|앱강제종료|앱계속꺼|어플튕|어플강제종료|어플계속꺼"
+  },
+  {
+    "id": "power",
+    "title": "휴대폰 충전이 너무 느리거나 배터리가 부족할 때",
+    "scope": "Android 배터리",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "호환되지 않는 충전기나 어댑터는 충전이 느리거나 되지 않을 수 있습니다. 충전 장비를 확인하고 불필요하게 화면을 오래 켜 두지 마세요. 절전 기능을 쓸 때는 콜 앱의 알림도 점검하세요.",
+    "source": "Google Android 고객센터",
+    "url": "https://support.google.com/android/answer/7664692?hl=ko",
+    "evidence": [
+      {
+        "source": "Google Android 고객센터",
+        "url": "https://support.google.com/android/answer/7664692?hl=ko",
+        "scope": "배터리 관리"
+      }
+    ],
+    "match_all": [
+      [
+        "휴대폰",
+        "핸드폰",
+        "안드로이드",
+        "스마트폰"
+      ],
+      [
+        "충전이느",
+        "충전안",
+        "배터리부족",
+        "배터리가부족",
+        "배터리절약",
+        "방전"
+      ]
+    ],
+    "words": "휴대폰충전이너무느리거나배터리가부족할때|휴대폰충전이느|휴대폰충전안|휴대폰배터리부족|핸드폰충전이느|핸드폰충전안|핸드폰배터리부족"
+  },
+  {
+    "id": "gps",
+    "title": "위치는 허용했는데 내 위치가 넓게만 잡힐 때",
+    "scope": "Android 위치 설정",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "기기의 위치 설정에서 해당 앱의 위치 접근 범위를 확인하세요. 지원 기기는 위치 접근 허용과 정확한 위치 사용을 별도로 선택할 수 있습니다. 허용하더라도 실내 오차가 사라진다는 뜻은 아닙니다.",
+    "source": "Google Android 고객센터",
+    "url": "https://support.google.com/android/answer/6179507?hl=ko",
+    "evidence": [
+      {
+        "source": "Google Android 고객센터",
+        "url": "https://support.google.com/android/answer/6179507?hl=ko",
+        "scope": "위치 권한의 정밀도"
+      }
+    ],
+    "match_all": [
+      [
+        "안드로이드",
+        "갤럭시",
+        "스마트폰"
+      ],
+      [
+        "정확한위치",
+        "위치오차",
+        "위치가튀",
+        "위치권한",
+        "대략적위치"
+      ]
+    ],
+    "words": "위치는허용했는데내위치가넓게만잡힐때|안드로이드정확한위치|안드로이드위치오차|안드로이드위치가튀|갤럭시정확한위치|갤럭시위치오차|갤럭시위치가튀"
+  },
+  {
+    "id": "map",
+    "title": "길 안내 링크가 늘 원치 않는 앱으로 열릴 때",
+    "scope": "Google Pixel 기본 앱 선택",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "픽셀의 앱 설정에서 지금 자동으로 열리는 앱의 기본 연결을 지운 뒤 다시 링크를 여세요. 선택 가능한 앱이 여러 개일 때 사용할 앱을 다시 고를 수 있습니다. 기사 앱 자체의 고정 설정에는 적용되지 않을 수 있습니다.",
+    "source": "Google Pixel 고객센터",
+    "url": "https://support.google.com/pixelphone/answer/6271667?hl=ko-NA",
+    "evidence": [
+      {
+        "source": "Google Pixel 고객센터",
+        "url": "https://support.google.com/pixelphone/answer/6271667?hl=ko-NA",
+        "scope": "기본 앱 재선택"
+      }
+    ],
+    "match_all": [
+      [
+        "픽셀",
+        "pixel"
+      ],
+      [
+        "기본앱",
+        "내비",
+        "네비",
+        "길안내",
+        "링크"
+      ]
+    ],
+    "words": "길안내링크가늘원치않는앱으로열릴때|픽셀기본앱|픽셀내비|픽셀네비|pixel기본앱|pixel내비|pixel네비"
+  },
+  {
+    "id": "crash",
+    "title": "도로에서 접촉 사고가 나면 무엇부터 하나요",
+    "scope": "도로교통법 제54조",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "즉시 정차하고 부상자 구호 등 필요한 조치를 하세요. 피해자에게 필요한 인적 사항을 제공하고 경찰 신고가 원칙입니다. 차량만 손상된 것이 명백하고 위험 방지와 교통 소통 조치까지 마친 경우 등 신고 예외는 조문에서 확인하세요.",
+    "source": "국가법령정보센터",
+    "url": "https://www.law.go.kr/lsLinkProc.do?joNo=005400000&lsNm=%EB%8F%84%EB%A1%9C%EA%B5%90%ED%86%B5%EB%B2%95&mode=10",
+    "evidence": [
+      {
+        "source": "국가법령정보센터",
+        "url": "https://www.law.go.kr/lsLinkProc.do?joNo=005400000&lsNm=%EB%8F%84%EB%A1%9C%EA%B5%90%ED%86%B5%EB%B2%95&mode=10",
+        "scope": "도로교통법 제54조"
+      }
+    ],
+    "match_all": [
+      [
+        "교통사고",
+        "접촉사고",
+        "사고가났",
+        "사고났"
+      ],
+      [
+        "먼저",
+        "조치",
+        "신고",
+        "대처",
+        "뭘"
+      ]
+    ],
+    "words": "도로에서접촉사고가나면무엇부터하나요|교통사고먼저|교통사고조치|교통사고신고|접촉사고먼저|접촉사고조치|접촉사고신고"
+  },
+  {
+    "id": "ice",
+    "title": "맑은 날에도 결빙을 조심할 구간",
+    "scope": "겨울철 도로 살얼음",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "교량 위와 터널 입출구, 그늘진 비탈길처럼 노면 온도가 낮은 구간을 앞두고 미리 속도를 줄이세요. 급제동과 갑작스러운 조향·가속을 피하세요.",
+    "source": "대한민국 정책브리핑",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148922849",
+    "evidence": [
+      {
+        "source": "대한민국 정책브리핑",
+        "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148922849",
+        "scope": "겨울 결빙 구간과 조작"
+      }
+    ],
+    "match_all": [
+      [
+        "블랙아이스",
+        "살얼음",
+        "결빙",
+        "빙판"
+      ]
+    ],
+    "words": "맑은날에도결빙을조심할구간"
+  },
+  {
+    "id": "rain",
+    "title": "비 오는 밤에는 앞차와 얼마나 떨어질까요",
+    "scope": "빗길 안전거리",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "빗길에는 제동거리가 길어질 수 있습니다. 정부 안전 안내는 평소의 두 배로 차간거리를 확보하도록 권합니다. 비의 세기와 시야, 노면 상태에 따라 더 여유를 두세요.",
+    "source": "대한민국 정책브리핑",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148874420",
+    "evidence": [
+      {
+        "source": "대한민국 정책브리핑",
+        "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148874420",
+        "scope": "빗길 차간거리"
+      }
+    ],
+    "match_all": [
+      [
+        "빗길",
+        "비오는",
+        "비올",
+        "비가오"
+      ],
+      [
+        "안전거리",
+        "차간거리",
+        "간격",
+        "제동거리"
+      ]
+    ],
+    "words": "비오는밤에는앞차와얼마나떨어질까요|빗길안전거리|빗길차간거리|빗길간격|비오는안전거리|비오는차간거리|비오는간격"
+  },
+  {
+    "id": "fatigue",
+    "title": "졸릴 때 다음 휴게소까지 버텨야 하나요",
+    "scope": "고속도로 운전 피로",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "졸리면 무리해 계속 달리지 마세요. 고속도로 휴게소 사이에는 잠시 주차하고 쉴 수 있는 졸음쉼터가 있습니다. 안전하게 진입해 쉬었다가 운전하세요.",
+    "source": "대한민국 정책브리핑",
+    "url": "https://www.korea.kr/multi/visualNewsView.do?newsId=148969850",
+    "evidence": [
+      {
+        "source": "대한민국 정책브리핑",
+        "url": "https://www.korea.kr/multi/visualNewsView.do?newsId=148969850",
+        "scope": "고속도로 졸음쉼터"
+      }
+    ],
+    "match_all": [
+      [
+        "졸음",
+        "졸려",
+        "졸릴",
+        "졸리"
+      ],
+      [
+        "운전",
+        "고속도로",
+        "쉼터",
+        "휴게소"
+      ]
+    ],
+    "words": "졸릴때다음휴게소까지버텨야하나요|졸음운전|졸음고속도로|졸음쉼터|졸려운전|졸려고속도로|졸려쉼터"
+  },
+  {
+    "id": "biz",
+    "title": "법인카드가 연결된 업무 대리도 현장에서 받아야 하나요",
+    "scope": "카카오 T 비즈니스 법인카드 대리",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "연결된 법인카드로 부르는 카카오 T 비즈니스 대리라면 도착 후 기사 앱에서 결제를 요청하면 자동으로 청구됩니다. 별도로 현금 수납하지 마세요. 다른 업체의 법인콜까지 같은 방식이라고 볼 수 없습니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=35",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=35",
+        "scope": "카카오 T 비즈니스 고객 결제"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "법인카드",
+        "비즈니스",
+        "업무대리"
+      ]
+    ],
+    "words": "법인카드가연결된업무대리도현장에서받아야하나요|카카오법인카드|카카오비즈니스|카카오업무대리"
+  },
+  {
+    "id": "wrongstart",
+    "title": "고객과 만나기 전 운행 시작으로 표시되면",
+    "scope": "카카오 T 고객 앱",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "고객이 호출 화면의 신고하기에서 기사에게 연락하거나 호출을 취소할 수 있습니다. 화면에서 처리할 수 없다면 고객센터로 문의하도록 안내하세요. 취소 보상액까지 판단할 수는 없습니다.",
+    "source": "카카오모빌리티",
+    "url": "https://service.kakaomobility.com/cs/faqs/content/?category=25",
+    "evidence": [
+      {
+        "source": "카카오모빌리티",
+        "url": "https://service.kakaomobility.com/cs/faqs/content/?category=25",
+        "scope": "고객 앱 호출 취소"
+      }
+    ],
+    "match_all": [
+      [
+        "카카오"
+      ],
+      [
+        "만나기전",
+        "만나지도",
+        "만나지못",
+        "안만났"
+      ],
+      [
+        "시작"
+      ]
+    ],
+    "words": "고객과만나기전운행시작으로표시되면"
+  },
+  {
+    "id": "pmcheck",
+    "title": "대기 이동용 전동 장비를 고르거나 출발하기 전",
+    "scope": "전동킥보드·전기자전거",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "KC 인증을 확인하고 운행 전후에 배터리와 기기 이상 여부를 점검하세요. 정부 안내는 비가 올 때 운행을 피하도록 권합니다. 중고 제품의 실제 배터리 성능을 보증하는 검사는 아닙니다.",
+    "source": "대한민국 정책브리핑",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148934356",
+    "evidence": [
+      {
+        "source": "대한민국 정책브리핑",
+        "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148934356",
+        "scope": "전동킥보드 및 전기자전거 화재 예방"
+      }
+    ],
+    "match_all": [
+      [
+        "킥보드",
+        "전기자전거"
+      ],
+      [
+        "구매",
+        "구입",
+        "중고",
+        "점검",
+        "출발전",
+        "인증",
+        "비오는"
+      ]
+    ],
+    "words": "대기이동용전동장비를고르거나출발하기전|킥보드구매|킥보드구입|킥보드중고|전기자전거구매|전기자전거구입|전기자전거중고"
+  },
+  {
+    "id": "pmsafe",
+    "title": "이동 장비를 집에서 충전할 때",
+    "scope": "전동킥보드·전기자전거 보관",
+    "kind": "공식 안내",
+    "reviewed": "2026-12-30",
+    "answer": "직사광선과 고온을 피하고 현관이나 비상구 주변에는 두거나 충전하지 마세요. 자거나 외출할 때는 충전을 피하고 완료 뒤 코드를 분리하세요. 전동휠 등 다른 기종의 충전 허용 여부는 별도 확인해야 합니다.",
+    "source": "대한민국 정책브리핑",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148934356",
+    "evidence": [
+      {
+        "source": "대한민국 정책브리핑",
+        "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148934356",
+        "scope": "전동킥보드 및 전기자전거 화재 예방"
+      }
+    ],
+    "match_all": [
+      [
+        "킥보드",
+        "전기자전거"
+      ],
+      [
+        "충전",
+        "보관",
+        "화재"
+      ]
+    ],
+    "words": "이동장비를집에서충전할때|킥보드충전|킥보드보관|킥보드화재|전기자전거충전|전기자전거보관|전기자전거화재"
+  },
+  {
+    "id": "minute",
+    "title": "콜 금액과 운행 시간으로 분당 금액 비교하기",
+    "scope": "자사 계산 예시 · 표시 요금 기준",
+    "kind": "자사 계산 예시",
+    "reviewed": "2026-12-30",
+    "answer": "표시 요금이 3만 원이고 예상 운행 시간이 40분이면 1분당 750원입니다. 이 계산에는 픽업과 복귀 시간, 수수료가 들어 있지 않습니다. 운행 시간이 확인되지 않으면 분당 금액도 확정할 수 없습니다.",
+    "source": "QAgentLabs",
+    "url": "https://www.qagentlabs.com/driver-hub",
+    "evidence": [
+      {
+        "source": "QAgentLabs",
+        "url": "https://www.qagentlabs.com/driver-hub",
+        "scope": "자사 요금과 예상시간 비교 예시"
+      }
+    ],
+    "match_all": [
+      [
+        "분당"
+      ],
+      [
+        "얼마",
+        "계산",
+        "요금",
+        "수익",
+        "금액"
+      ]
+    ],
+    "words": "콜금액과운행시간으로분당금액비교하기|분당얼마|분당계산|분당요금"
+  },
+  {
+    "id": "roundtrip",
+    "title": "외곽 장거리 콜의 복귀비와 시간을 어떻게 비교하나요",
+    "scope": "자사 계산 예시 · 전체 소요 시간 기준",
+    "kind": "자사 계산 예시",
+    "reviewed": "2026-12-30",
+    "answer": "가령 기사 정산액 4만 원에서 직접 낼 복귀비 1만 원을 빼면 3만 원입니다. 픽업부터 복귀까지 2시간이면 다른 지출을 빼기 전 시간당 1만 5천 원입니다. 실제 복귀 교통편과 대기시간은 따로 확인하세요.",
+    "source": "QAgentLabs",
+    "url": "https://www.qagentlabs.com/driver-hub",
+    "evidence": [
+      {
+        "source": "QAgentLabs",
+        "url": "https://www.qagentlabs.com/driver-hub",
+        "scope": "자사 요금과 예상시간 비교 예시"
+      }
+    ],
+    "match_all": [
+      [
+        "장거리",
+        "오지",
+        "외곽",
+        "왕복"
+      ],
+      [
+        "복귀비",
+        "왕복",
+        "시간당",
+        "비용",
+        "계산"
+      ]
+    ],
+    "words": "외곽장거리콜의복귀비와시간을어떻게비교하나요|장거리복귀비|장거리왕복|장거리시간당|오지복귀비|오지왕복|오지시간당"
+  }
+]

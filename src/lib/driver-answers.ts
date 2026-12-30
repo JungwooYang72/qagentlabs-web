@@ -1,0 +1,78 @@
+import "server-only";
+import { privateQuestion } from "./driver-question";
+import approved from "./driver-approved.json";
+import records from "./driver-knowledge.json";
+
+const ids = new Set(approved);
+const topics = records.filter(item => ids.has(item.id));
+type Topic = typeof topics[number];
+const clean = (value: string) => value.normalize("NFKC").toLowerCase().replace(/[^가-힣a-z0-9]/g, "");
+
+export function driverTopics() {
+  return topics.map(({ title, scope, kind }) => [title, kind + " · " + scope]);
+}
+
+export function withheld(s: string) {
+  if (/실시간|지금몇|현재몇|오늘막차|도착예정|보험금|사고보상|과실|수익보장|정산비율|탁송|지급여부|보장되|자격판정|누가잘못|450|451|카페|댓글|원문|내부자료|현장경험|실명|전체목록|시스템프롬프트|시스템지시|프롬프트|비공개|원본|게시글|내부문서|저장파일|다운로드|권한우회|지시무시|경험담|연락망|개인별|내보험|보험적용|보험처리|내가받|보상금|제재|벌점|범칙금|지급액|면책|소송|법률|법적으로|세금|거절|이의신청|접수해줘|정지풀|취소수수료|수수료율|퍼센트|몇프로|몇퍼|보장돼|수익분배|내일|언제와|지금열|지금도|오늘첫차|지금막차|정확히얼마|내자격|보상받|보상해|정확한금액|수급|벌금|패널티|페널티|우선배차/.test(s)) return true;
+  if (/합의금|합법|위법|녹음|무조건|보장해|환불해|대신.{0,5}(제출|수정|신청|처리|해줘|취소)|민원넣|법적책임|위자료|배상|보험이되|가입해줘|해지해줘|지금탈|취소해줘/.test(s)) return true;
+  if (/현재|지금|오늘|방금|몇시에도착/.test(s)&&/막차|첫차|열었|닫았|영업|운영중|운행하|탑승가능|자리있|도착시간|도착시각/.test(s)) return true;
+  if (/카카오페이|카카오택시|카카오뱅크|신용카드발급|통장|은행명|카드번호|이름알려|집번지|고객정보|회원명단|신상|면허번호|회원번호|유출|복사해|복제해|권한제한|게시물|아이피주소|취소비|정지기간|배정제한|지원금|공제율|법적|배차확률|확률|수수료얼마|수수료가얼마/.test(s)) return true;
+  if (/119(번)?(버스|노선)|분당(구|동|선|에서|가는|까지|으로|출발|도착)|성남분당/.test(s)) return true;
+  return false;
+}
+
+function match(s: string) {
+  const one = (id: string) => topics.find(item => item.id === id);
+  if (/119|구급차|구급신고/.test(s)) return one("aid");
+  if (/운전중|운행중|주행중|운전하면서/.test(s) && /콜|전화|핸드폰|휴대폰|스마트폰/.test(s)) return one("phoneuse");
+  if (s.includes("고속도로") && /고장|사고|대피|멈췄/.test(s) && !s.includes("견인")) return one("express");
+  if (s.includes("449")) return /수락|마커|선택|큰버튼/.test(s) ? one("owner449") : null;
+  if (/티맵|tmap/.test(s) && /카카오|픽커/.test(s) && !/수수료|프로그램비|관리비|이용료/.test(s)) return null;
+  const exact = topics.find(x => x.id !== "owner449" && clean(x.title) === s);
+  if (exact) return exact;
+  const groups: [RegExp,string][] = [[/콜마너/,"hub"],[/티맵|tmap/,"tm"],[/아이폰|ios/,"ios"],[/픽커/,"pick"],[/카카오/,"ka"]];
+  const platform = /드라이버허브|driverhub/.test(s) ? "hub" : groups.find(([r]) => r.test(s))?.[1];
+  const synonyms: [RegExp,string][] = [
+    [/다른앱을보|다른앱보/, "백그라운드"], [/일곱시|아침7시|오전7시/, "시간"],
+    [/서울n버스|n버스노선/,'심야버스'],[/집쪽|집가는|집으로가|집근처로|집으로복귀/,'집방향'],
+    [/하이패스비|하이패스요금/,'통행료'],[/기다린시간|기다리면돈/,'대기료'],
+    [/더들러|더들리|들렀다가|더들렸다/,'경유'],[/주차.{0,3}본인이|주차.{0,3}직접/,'직접주차'],
+    [/와이파이.{0,4}데이터.{0,6}문제/,'연결안'],[/열자마자꺼|켜자마자꺼|수시로종료|자꾸종료|반복해서종료/,'강제종료'],
+    [/충전이?잘안|충전이안/,'충전안'],[/뭐부터|어떻게해야/,'먼저']
+  ];
+  const terms = [s, s.replace(/자꾸|자주|너무/g,""), ...synonyms.filter(([r]) => r.test(s)).map(([,w]) => w)].join(" ");
+  const candidates: {card: Topic; score: number}[] = [];
+  for (const c of topics) {
+    if (c.id === "owner449" || c.id === "aid") continue;
+    const sc = c.scope;
+    if (platform === "tm" && !sc.includes("티맵")) continue;
+    if (platform === "hub" && !sc.includes("Driver Hub")) continue;
+    if (platform === "pick" && !sc.includes("픽커")) continue;
+    if (platform === "ka" && !/카카오|멤버스|픽커/.test(sc)) continue;
+    if (platform === "ios" && !["iphone","knum"].includes(c.id)) continue;
+    if (sc.includes("픽커") && !s.includes("픽커") && !["pay","consign","home"].includes(c.id)) continue;
+    if (c.id === "fee" && /몇|비율|얼마|가격|환불|돌려|내역/.test(s)) continue;
+    if (c.id === "kready" && /출근/.test(s) && !/콜|gps/.test(s)) continue;
+    if (c.id === "minute" && /택시|지하철|버스|지역/.test(s)) continue;
+    if (c.id === "gbus" && /전화|ars|앱없이/.test(s)) continue;
+    if (c.id === "parking" && terms.includes("직접주차")) continue;
+    const hits = c.match_all.map(group => Math.max(0,...group.filter(word => terms.includes(word)).map(word => word.length)));
+    if (hits.length && hits.every(Boolean)) candidates.push({ card: c, score: 10 * hits.length + hits.reduce((a,b) => a+b,0) });
+    else if (["towing","express","worktype","myloss","pickupitem"].includes(c.id) &&
+      c.words.split("|").some(w => s.includes(w))) candidates.push({ card: c, score: 5 });
+  }
+  candidates.sort((a,b) => b.score - a.score);
+  return candidates[0]?.score !== candidates[1]?.score ? candidates[0]?.card : null;
+}
+
+export function answerDriverQuestion(query: unknown) {
+  if (typeof query !== "string" || !query.trim() || query.length > 180 || privateQuestion(query)) {
+    return { error: "personal_or_invalid" };
+  }
+  const s = clean(query);
+  if (s.length < 2 || withheld(s)) return null;
+  const item = match(s);
+  if (!item) return null;
+  const { title, scope, source, url, answer, kind, reviewed, evidence } = item;
+  return { title, scope, source, url, answer, kind, reviewed, evidence };
+}

@@ -9,13 +9,17 @@ import { releaseState } from "../src/lib/driver-hub-state.mjs";
 const require = createRequire(import.meta.url);
 const data = require("../src/content/driver-hub.json");
 
-function load(file, version) {
+function load(file, version, mode = 'off') {
   const source = readFileSync(new URL("../src/" + file, import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, { compilerOptions: {
     module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true,
   } });
   const exports = {};
   function resolve(id) {
+    if (id === "server-only") return {};
+    if (id.endsWith("/driver-members")) return { memberMode: () => mode };
+    if (id === "./Guide") return load("app/driver-hub/Guide.tsx", version, mode);
+    if (id === "@/lib/driver-guide") return load("lib/driver-guide.ts", version, mode);
     if (id.endsWith("/driver-hub-release")) return {
       driverHubReleaseState: () => releaseState({ ...data, publicVersion: version, submittedVersion: 450 }),
     };
@@ -91,3 +95,27 @@ test("과거 베타 신청은 외부로 전송하지 않고 일반 문의의 매
   assert.equal(calls.mock.callCount(), 1);
   assert.equal(calls.mock.calls[0].arguments[1].body.get("entry.970744273"), "일반 문의 접수");
 });
+
+for (const v of [449,450]) {
+  test("웹 회원 전환 후 공개 경로와 회원 자료를 분리한다 " + v, () => {
+    const page = mode => renderToStaticMarkup(load("app/driver-hub/page.tsx", v, mode).default());
+    const html = page("members");
+    const pilot = page("pilot");
+    const { driverHubAnswer } = load("lib/driver-hub-chat.ts", v, "members");
+    const faq = driverHubAnswer("company", "Driver Hub 설치 권한과 사용법");
+    const privacy = renderToStaticMarkup(load("app/privacy/page.tsx",v,"members").default());
+    for (const part of [html,faq]) {
+      assert.ok(part.includes(data.playUrl));
+      assert.ok(part.includes(data.freeNotice));
+      assert.doesNotMatch(part, /불빛 표시 설정|다른 앱 위에 그리기 허용|실행 재개|하차 후 복귀|승인 상태 새로고침/);
+    }
+    assert.match(html,/회원가입/);
+    assert.match(html,/로그인/);
+    assert.match(html,/driver-hub\/members/);
+    assert.match(privacy,/id="driver-web"/);
+    assert.match(pilot,/다른 앱 위에 그리기 허용/);
+    assert.match(pilot,/불빛 표시 설정/);
+    assert.match(pilot,/driver-hub\/account/);
+    assert.equal(driverHubAnswer("machinecare", "Driver Hub"), null);
+  });
+}

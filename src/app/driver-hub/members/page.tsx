@@ -1,0 +1,29 @@
+import MemberSearch from "./MemberSearch";
+import { driverTopics } from "@/lib/driver-answers";
+import { redirect } from "next/navigation";
+import { memberAccess } from "@/lib/driver-members";
+import Guide from "../Guide";
+import AccountForm from "../account/AccountForm";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Driver Hub 회원 자료", robots: { index: false } };
+
+export default async function Members() {
+  const access = await memberAccess();
+  if (access === 401) redirect("/driver-hub/account");
+  return <div className="bg-slate-950 text-slate-200 leading-7 px-5 py-10">
+    <div className="mx-auto max-w-5xl">
+      <a href="/driver-hub" className="text-blue-300">← Driver Hub 공지와 다운로드</a>
+      <h1 className="mt-6 text-3xl font-bold text-white">회원 자료</h1>
+      {access === 200 ? <>
+        <nav className="mt-6 flex flex-wrap gap-5 text-blue-300">
+          <a href="#installation">설치 안내</a><a href="#usage">상세 사용법</a><a href="#driver-info">대리기사 정보·챗봇</a>
+        </nav>
+        <Guide />
+        <MemberSearch topics={driverTopics()} />
+      </> : <p role="alert">{access === 503 ? "지금 회원 자격을 확인할 수 없습니다." : "회원 승인 또는 유효기간을 확인해 주세요."} <a href="/driver-hub#support" className="underline">문의하기</a></p>}
+      <a href="/driver-hub/account" className="underline">계정 관리 및 탈퇴</a>
+      <AccountForm action="logout" />
+    </div>
+  </div>;
+}
