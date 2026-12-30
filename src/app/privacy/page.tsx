@@ -100,7 +100,7 @@ export default function PrivacyPage() {
           {memberMode() !== "off" && <div id="driver-web" className="scroll-mt-20">
             <Subsection title="Driver Hub 웹 회원 인증">
               <p>가입과 로그인에 필요한 이메일 주소를 인증번호 발송에 사용합니다. 앱 기기 승인, 과거 신청서, 카페 가입이나 기사 모집 기록은 웹 회원 자격으로 전환하지 않습니다.</p>
-              <p>인증 메일은 Resend를 통해 발송합니다. Upstash 회원 저장소에는 이메일 원문 대신 변환된 식별값, 인증·동의·가입 및 자격 상태를 저장합니다. 인증 요청은 10분, 주소별 요청 제한 기록은 최대 1시간, 전체 발송 건수는 최대 24시간, 로그인 쿠키와 서버 세션은 최대 8시간 유지합니다.</p>
+              <p>인증 메일은 Resend를 통해 발송합니다. Neon PostgreSQL 회원 저장소에는 이메일 원문 대신 변환된 식별값, 인증·동의·가입 및 자격 상태를 저장합니다. 인증번호는 10분, 주소별 요청 제한은 1시간, 전체 발송 제한은 최대 24시간, 로그인은 최대 8시간 유효합니다. 만료된 임시 기록은 다음 인증번호 요청 시 정리합니다.</p>
               <p>회원 챗봇은 입력된 질문을 사이트 서버에서 공식 자료와 대조합니다. 질문은 회원 DB에 저장하지 않으며 외부 AI에는 전달하지 않습니다. 이름, 전화번호, 상세 주소 또는 차량번호를 입력하지 마세요.</p>
               <p>회원 기록은 탈퇴 시까지 이용합니다. 계정 관리에서 가입 이메일을 다시 인증해 탈퇴할 수 있습니다. 탈퇴 및 삭제 지원은 이메일로 요청하세요. 탈퇴 시 접근을 중단하며 필요한 보관 근거가 없는 정보는 삭제합니다. 수집에 동의하지 않으면 웹 회원 가입이 제한되며 Google Play 설치와 앱 이용에는 영향이 없습니다.</p>
             </Subsection>
@@ -160,6 +160,18 @@ export default function PrivacyPage() {
                 </tr>
               </thead>
               <tbody>
+                {memberMode() !== "off" && <>
+                  <tr>
+                    <td className="border-b border-border px-4 py-3">Neon PostgreSQL</td>
+                    <td className="border-b border-border px-4 py-3">웹 회원 자격 및 로그인 관리 (해외 서버)</td>
+                    <td className="border-b border-border px-4 py-3">변환된 회원 식별값, 가입·동의·인증 상태, 세션 및 발송 제한 기록</td>
+                  </tr>
+                  <tr>
+                    <td className="border-b border-border px-4 py-3">Resend</td>
+                    <td className="border-b border-border px-4 py-3">웹 회원 가입·로그인·탈퇴 인증 메일 발송</td>
+                    <td className="border-b border-border px-4 py-3">이메일 주소·인증번호와 발송 내역</td>
+                  </tr>
+                </>}
                 <tr>
                   <td className="border-b border-border px-4 py-3">Vercel / Upstash (Redis)</td>
                   <td className="border-b border-border px-4 py-3">사용 권한(승인) 정보 저장·확인 (해외 서버)</td>

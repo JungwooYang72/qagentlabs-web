@@ -29,7 +29,6 @@ export async function POST(req: Request) {
       res.cookies.set(challengeCookie, "", { ...cookieOptions, maxAge: 0 });
       if (session === true) res.cookies.set(sessionCookie, "", { ...cookieOptions, maxAge: 0 });
       else if (session) {
-        await logout(jar.get(sessionCookie)?.value);
         res.cookies.set(sessionCookie, session, { ...cookieOptions, maxAge: sessionSeconds });
       }
       return res;
@@ -39,6 +38,10 @@ export async function POST(req: Request) {
     if (typeof body.email !== "string" || body.email.length > 254) return bad();
     const email = body.email.trim().toLowerCase();
     if (!/^[a-z0-9._%+-]{1,64}@[a-z0-9.-]+\.[a-z]{2,63}$/.test(email)) return bad();
+    if (process.env.DRIVER_MEMBER_MODE === "pilot" &&
+        email !== process.env.DRIVER_MEMBER_PILOT_EMAIL?.trim().toLowerCase()) {
+      return answer(403, "현재는 지정한 시험 계정만 인증할 수 있습니다.");
+    }
     if (body.action === "withdraw" && body.confirm !== "withdraw") return bad();
     const handle = await requestCode(email, body.action);
     if (handle === false) return answer(403, "회원 로그인과 가입 이메일을 확인해 주세요.");

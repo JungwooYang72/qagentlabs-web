@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { privateQuestion } from "@/lib/driver-question";
 
-type Answer = { kind: string; title: string; scope: string; reviewed: string; answer: string; url: string; source: string };
+type Answer = { kind: string; title: string; scope: string; reviewed: string; answer: string; evidence: { url: string; source: string; scope: string }[] };
 
 export default function MemberSearch({ topics }: { topics: string[][] }) {
+  const [filter, setFilter] = useState("");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [status, setStatus] = useState("");
@@ -50,12 +51,16 @@ export default function MemberSearch({ topics }: { topics: string[][] }) {
         <h3 className="font-bold text-white">{answer.title}</h3>
         <p>{answer.answer}</p>
         <p className="text-sm text-blue-200">{answer.kind} · {answer.scope} · {answer.reviewed} 확인</p>
-        <a className="underline" href={answer.url} target="_blank" rel="noopener noreferrer">{answer.source} ↗</a>
+        {answer.evidence.map(item => <a key={item.url} className="block underline" href={item.url} target="_blank" rel="noopener noreferrer">{item.source} · {item.scope} ↗</a>)}
       </article>}
     </div>
     <h3 className="font-bold">공식 자료로 답할 수 있는 주제</h3>
+    <label className="block">주제 찾기
+      <input className="mt-2 w-full rounded-lg border border-slate-500 bg-slate-900 p-3" type="search"
+        placeholder="예시  카카오, 통행료, 쉼터" value={filter} onChange={e => setFilter(e.target.value)} />
+    </label>
     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-      {topics.map(([title, scope]) => <button key={title} disabled={busy} onClick={() => { setQuestion(title); void search(title); document.getElementById("driver-info")?.scrollIntoView(); }}
+      {topics.filter(t => t.join(' ').toLowerCase().includes(filter.trim().toLowerCase())).map(([title, scope]) => <button key={title} disabled={busy} onClick={() => { setQuestion(title); void search(title); document.getElementById("driver-info")?.scrollIntoView(); }}
         className="text-left border rounded-xl p-3 border-slate-700 hover:border-blue-300">
         <span className="block text-white">{title}</span><span className="text-sm text-slate-400">{scope}</span>
       </button>)}

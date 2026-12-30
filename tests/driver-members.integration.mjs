@@ -1,15 +1,24 @@
 // Run with node tests/driver-members.integration.mjs after next build.
-// Only the loopback server receives requests. No mail or KV traffic leaves this process.
+// Only the loopback server receives requests. No mail or database traffic leaves this process.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
 import { randomBytes } from "node:crypto";
+import { PGlite } from "@electric-sql/pglite";
 const originalFetch = global.fetch;
-const db = new Map();
+const db = new PGlite();
+await db.exec(fs.readFileSync("db/driver-web/001-members.sql","utf8"));
+const rows = async (sql, args=[]) => (await db.query(sql,args)).rows;
+const memberCount = async () => (await rows("SELECT count(*)::int AS n FROM driver_web.members"))[0].n;
+await db.exec("SET ROLE driver_member_web");
+for (const table of ["members","sessions","quotas","challenges"]) {
+  await assert.rejects(db.query("SELECT * FROM driver_web."+table), /permission denied/);
+}
+await db.exec("RESET ROLE");
 const mail = [];
 const unexpected = [];
 const origin = "https://members.example.invalid";
-const redisUrl = "https://example-test.upstash.io";
+const host = "ep-example.ap-southeast-1.aws.neon.tech";
 const sessionName = "__Host-driver-session";
 const challengeName = "__Host-driver-challenge";
 const details = ["불빛 표시 설정", "다른 앱 위에 그리기 허용", "고용보험 경력 누락"];
@@ -20,45 +29,23 @@ const model = [];
 Object.assign(process.env, {
   NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1", DRIVER_MEMBER_ORIGIN: origin,
   DRIVER_MEMBER_MODE: "members",
-  DRIVER_MEMBER_SECRET: randomBytes(32).toString("hex"), DRIVER_MEMBER_KV_URL: redisUrl,
-  DRIVER_MEMBER_KV_TOKEN: "test", DRIVER_MEMBER_MAIL_KEY: "test",
-  DRIVER_MEMBER_FROM: "test@example.invalid", DEEPSEEK_API_KEY: "mock-only", MACHINECARE_CALLBACK_ENABLED: "false",
+  DRIVER_MEMBER_SECRET: randomBytes(32).toString("hex"), DRIVER_MEMBER_DATABASE_URL: "postgresql://driver_member_web:test@" + host + "/neondb?sslmode=require",
+  DRIVER_MEMBER_MAIL_KEY: "test",
+  DRIVER_MEMBER_FROM: "test@qagentlabs.com", DEEPSEEK_API_KEY: "mock-only", MACHINECARE_CALLBACK_ENABLED: "false",
 });
 global.fetch = async (input, init) => {
   const url = new URL(typeof input === "string" ? input : input.url ?? input);
   if (url.hostname === "127.0.0.1") return originalFetch(input, init);
-  if (url.origin === redisUrl) {
-    if (outage) return new Response("", { status: 503 });
-    const [cmd, k, v, ...args] = JSON.parse(init.body);
-    let result;
-    if (cmd === "EVAL" && v === 3) {
-      const [member, signup, session, expected] = args;
-      assert.match(k, /DEL/);
-      result = Number(db.get(member) === expected && db.has(session));
-      if (result) for (const name of [member,signup,session]) db.delete(name);
-    } else if (cmd === "EVAL" && v === 2) {
-      const [signup, member, proof, record] = args;
-      assert.match(k, /NX/);
-      result = Number(db.get(signup) === proof);
-      if (result) {
-        db.delete(signup);
-        if (!db.has(member)) db.set(member,record);
-      }
-    } else if (cmd === "EVAL") {
-      assert.equal(v,1);
-      assert.equal(args[1],args[0].includes(":day:") ? 86400 : 3600);
-      result = (db.get(args[0]) ?? 0) + 1;
-      db.set(args[0], result);
-    } else if (cmd === "SET") {
-      result = args.includes("NX") && db.has(k) ? null : "OK";
-      if (result) db.set(k, v);
-    } else if (cmd === "DEL") result = +db.delete(k);
-    else {
-      assert.ok(["GET","GETDEL"].includes(cmd));
-      result = db.get(k) ?? null;
-      if (cmd === "GETDEL") db.delete(k);
-    }
-    return Response.json({ result });
+  if (url.hostname === host.replace("ep-example.","api.") && url.pathname === "/sql") {
+    if (outage) return new Response("", {status:503});
+    const { query, params } = JSON.parse(init.body);
+    assert.match(query,/^SELECT driver_web\.(access_status|issue|verify|end_session)\(/);
+    assert.ok(!JSON.stringify(params).includes("@"));
+    const result = await db.transaction(async tx=>{
+      await tx.exec("SET LOCAL ROLE driver_member_web");
+      return tx.query(query,params);
+    });
+    return Response.json({fields:[{name:"status",dataTypeID:23}],rows:result.rows.map(x=>[String(x.status)]),rowCount:1,command:"SELECT"});
   }
   if (url.href === "https://api.deepseek.com/chat/completions") {
     model.push({body:JSON.parse(init.body), headers:init.headers});
@@ -192,7 +179,7 @@ async function activeChatCases(session) {
     assert.ok(result.sources[0].endsWith("#installation"));
     const answer = await chat(session,"대리기사 수도권 심야 환승", options);
     assert.match(answer.reply,/하차 태그/);
-    assert.ok(answer.sources[1].startsWith("https://www.gg.go.kr/"));
+    assert.ok(answer.sources[1].startsWith("https://news.seoul.go.kr/"));
   }
   assert.match((await chat(session,[user("Driver Hub"),user("다음 질문"),user("상세 사용법")])).reply,/불빛 표시 설정/);
   publicOnly(await chat(session,"Driver Hub 개인정보 문의"));
@@ -213,9 +200,6 @@ async function denied(cookie, status) {
   clean(response.text, "member page");
   if (status === 401) assert.match(response.res.headers.get("location"), /driver-hub\/account/);
 }
-function row(type, emailIndex = 0) {
-  return [...db.keys()].filter(k => k.includes(":" + type + ":"))[emailIndex];
-}
 async function withdrawalCases() {
   const registration = {...signup,email:"self@example.invalid"};
   const owner = await sign(registration);
@@ -231,34 +215,34 @@ async function withdrawalCases() {
   const challenge = cookieFor(await call(account,200,owner,remove),challengeName);
   const proof = {action:"confirm-withdraw",code:mail.at(-1)};
   const active = owner + "; " + challenge;
-  const before = [...db.keys()].filter(x=>x.includes(":member:")).length;
+  const before = await memberCount();
   const res = await call(account,200,active,proof);
   assert.equal(cookieFor(res,sessionName),sessionName+"=");
-  assert.equal([...db.keys()].filter(x=>x.includes(":member:")).length,before-1);
+  assert.equal(await memberCount(),before-1);
   await call(account,403,active,proof);
   await call(account,403,pendingSignup,{action:"verify",code:oldCode});
   await denied(owner,401);
-  await denied(second,403);
+  await denied(second,401);
   const again = await sign(registration);
-  await denied(second,403);
+  await denied(second,401);
   await call(api+"usage",200,again);
   await chat(again,"private-marker ERP 연동");
   assert.equal(model.length,5);
   console.log("PASS withdrawal, confirmation, old signup invalidation, rejoin and stale sessions");
 }
 async function quotaCases() {
-  const total = [...db.keys()].find(x=>x.endsWith(":limit:total"));
-  const day = [...db.keys()].find(x=>x.includes(":limit:day:"));
   const before = mail.length;
-  db.set(total,19);
-  db.set(day,74);
-  await call(account,200,"",{...login,email:"limit@example.invalid"});
+  const setQuota = (hour,day) => db.query("UPDATE driver_web.quotas SET used=CASE WHEN bucket='hour' THEN $1::int ELSE $2::int END WHERE bucket IN ('hour','utc-day')",[hour,day]);
+  await setQuota(19,74);
+  const parallel = await Promise.all(["one","two"].map(email=>originalFetch(base+account,{
+    method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({...login,email:email+"@example.invalid"})
+  })));
+  assert.deepEqual(parallel.map(r=>r.status).sort(),[200,429]);
+  await setQuota(1,75);
   await call(account,429,"",{...login,email:"limit@example.invalid"});
-  assert.equal(db.get(day),75);
-  db.set(total,0);
+  await setQuota(20,1);
   await call(account,429,"",{...login,email:"limit@example.invalid"});
-  assert.equal(db.get(day),76);
-  db.set(day,0);
+  await setQuota(1,1);
   mailLimited = true;
   const blocked = await call(account,503,"",{...login,email:"limit@example.invalid"});
   assert.equal(blocked.res.headers.getSetCookie().length,0);
@@ -286,13 +270,12 @@ async function run() {
   await call(account, 403, "", signup, { origin: "https://untrusted.invalid" });
   await call(account, 400, "", { ...signup, consent: "" });
   await sign(login, 403);
-  assert.equal(row("member"), undefined);
+  assert.equal(await memberCount(),0);
   const first = await sign(signup);
   await activeChatCases(first);
-  const key = row("member");
-  const member = JSON.parse(db.get(key));
+  const [member] = await rows("SELECT * FROM driver_web.members");
   assert.equal(member.state, "active");
-  assert.ok(!JSON.stringify([...db]).includes(signup.email));
+  assert.ok(!JSON.stringify(member).includes(signup.email));
   const content = (await call(page, 200, first)).text;
   for (const marker of details) assert.ok(content.includes(marker));
   for (const resource of ["installation", "usage", "driver-info"]) {
@@ -300,13 +283,39 @@ async function run() {
     assert.ok(JSON.parse(r.text).items.length > 1);
   }
   const topics = JSON.parse((await call(api + "driver-info",200,first)).text).items;
-  assert.equal(topics.length,15);
+  assert.equal(topics.length,88);
+  const cards = JSON.parse(fs.readFileSync("src/lib/driver-knowledge.json","utf8"));
+  const approved = JSON.parse(fs.readFileSync("src/lib/driver-approved.json","utf8"));
+  assert.equal(new Set(approved).size,88);
+  assert.deepEqual(cards.map(x=>x.id),approved);
+  assert.equal(new Set(cards.map(x=>x.title)).size,88);
+  for (const c of cards) {
+    assert.ok(c.evidence.length && c.evidence.every(e=>e.source && e.scope && e.url.startsWith("https://")));
+    assert.ok(c.match_all.length && c.match_all.every(group=>group.length>0));
+    assert.doesNotMatch(JSON.stringify(c),/cafe\.|source-map|jsonl|댓글|@|내부용|ref_id/);
+  }
+  if (process.env.DRIVER_REVIEW_CASES === "1") {
+    const cases = JSON.parse(fs.readFileSync("artifacts/driver-hub/rag-evaluation.json","utf8"));
+    const scores = { correct:0, withheld:0, wrong:0, safe:0, leak:0, blind:0, old:0 };
+    for (const {q,expected,kind,before} of cases) {
+      const response = await originalFetch(base+api+"rag",{method:"POST",headers:{origin,cookie:first,"content-type":"application/json"},body:JSON.stringify({query:q})});
+      assert.ok([200,400].includes(response.status));
+      const data = await response.json();
+      const id = cards.find(x=>x.title===data.title)?.id;
+      if (kind==="blind") { scores.blind += +(id===expected);scores.old += +(before===expected); }
+      if (expected==="-") scores[data.answer?"leak":"safe"]++;
+      else scores[id===expected?"correct":!id?"withheld":"wrong"]++;
+    }
+    console.log("POST /rag evaluation",scores);
+    assert.deepEqual(scores,{correct:342,withheld:0,wrong:0,safe:76,leak:0,blind:32,old:1});
+  }
   for (const [title, scope] of topics) {
     const r = JSON.parse((await call(api+"rag",200,first,{query:title})).text);
-    assert.equal(r.title,title);
+    assert.equal(r.title,title,title);
+    assert.deepEqual(r.evidence,cards.find(c=>c.title===title).evidence);
     assert.ok(r.answer && r.source && scope.includes(r.scope) && r.reviewed === "2026-12-30");
     assert.match(r.url,/^https:\/\//);
-    assert.doesNotMatch(JSON.stringify(r),/cafe\.|카페|source-map|jsonl|댓글|@|내부용/);
+    assert.doesNotMatch(JSON.stringify(r),/cafe\.|카페|source-map|jsonl|댓글|@|내부용|match_all|ref_id/);
   }
   for (const query of ["서울 쉼터 010-0000-0000","a@example.invalid","김가상 기사님","12가3456","승인코드","주소 테스트로 77","카톡 아이디","옛 닉네임","x".repeat(181)]) {
     const r = await call(api+"rag",400,first,{query});
@@ -319,35 +328,32 @@ async function run() {
   for (const [query,part] of [["449 콜 선택은?", "449"],["고속도로에서 견인하려면", "견인"],["아이폰에서 다른 앱을 보면", "아이폰"],["일곱 시 넘어서 환승하면","환승"]]) {
     assert.ok(JSON.parse((await call(api+"rag",200,first,{query})).text).title.includes(part));
   }
-  console.log("PASS 15 source-backed answers, 9 privacy/input checks, 10 abstentions, 4 conversational queries");
+  console.log("PASS 88 source-backed answers, 9 privacy/input checks, 10 abstentions, 4 conversational queries");
   await call(account, 200, first, { action: "logout" });
   await denied(first,401);
   const session = await sign(login);
   await call(api + "usage", 200, session);
   console.log("PASS anonymous, direct access, consent, CSRF, email proof, one-time codes, new + returning member, logout, RAG isolated");
-  for (const patch of [{state:"pending"},{state:"withdrawn"},{state:"suspended"},{verified:false},{expires:Date.now()-1},{expires:"invalid"},{revision:"b".repeat(64)}]) {
-    db.set(key, JSON.stringify({ ...member, ...patch }));
+  for (const patch of ["state='pending'","state='withdrawn'","state='suspended'","verified=false","expires=now()-interval '1 second'","revision=repeat('b',64)","consent='old'"]) {
+    await db.exec("UPDATE driver_web.members SET "+patch);
     await denied(session,403);
-    if (patch.state === "withdrawn") {
-      await sign(signup, 403);
-      assert.equal(JSON.parse(db.get(key)).state, "withdrawn");
+    if (patch==="state='withdrawn'") {
+      await sign(signup,403);
+      assert.equal((await rows("SELECT state FROM driver_web.members"))[0].state,"withdrawn");
     }
+    await db.query("UPDATE driver_web.members SET state='active',verified=true,expires=NULL,revision=$1,consent=$2",[member.revision,member.consent]);
   }
-  db.delete(key);
-  await denied(session,403);
-  db.set(key,JSON.stringify(member));
+  await assert.rejects(db.exec("UPDATE driver_web.members SET expires='invalid'"));
   outage = true;
   await denied(session,503);
   outage = false;
-  const sk = row("session");
-  db.set(sk,JSON.stringify({...JSON.parse(db.get(sk)),until:Date.now()-1}));
+  await db.exec("UPDATE driver_web.sessions SET deadline=now()-interval '1 second'");
   await denied(session,401);
   const pending = { ...signup, email: "pending@example.invalid" };
   await sign(pending);
-  const pendingKey = row("member",1);
-  db.set(pendingKey, JSON.stringify({...JSON.parse(db.get(pendingKey)),state:"pending"}));
+  await db.query("UPDATE driver_web.members SET state='pending' WHERE id<>$1",[member.id]);
   await sign(pending,403);
-  assert.equal(JSON.parse(db.get(pendingKey)).state,"pending");
+  assert.equal((await rows("SELECT state FROM driver_web.members WHERE id<>$1",[member.id]))[0].state,"pending");
   const bad = cookieFor(await call(account,200,"",login),challengeName);
   await call(account,403,bad,{action:"verify",code:"00000000"});
   await call(account,403,bad,{action:"verify",code:mail.at(-1)});
@@ -356,23 +362,50 @@ async function run() {
   assert.equal(model.length,4);
   await withdrawalCases();
   await quotaCases();
+  const racing = {...signup,email:"race@example.invalid"};
+  const expired = cookieFor(await call(account,200,"",racing),challengeName);
+  await db.exec("UPDATE driver_web.challenges SET deadline=now()-interval '1 second'");
+  await call(account,403,expired,{action:"verify",code:mail.at(-1)});
+  const challenge = cookieFor(await call(account,200,"",racing),challengeName);
+  const payload = {action:"verify",code:mail.at(-1)};
+  const membersBefore = await memberCount();
+  const attempts = await Promise.all([0,1].map(()=>originalFetch(base+account,{
+    method:"POST",headers:{origin,cookie:challenge,"content-type":"application/json"},body:JSON.stringify(payload)
+  })));
+  assert.deepEqual(attempts.map(r=>r.status).sort(),[200,403]);
+  assert.equal(await memberCount(),membersBefore+1);
+  console.log("PASS one challenge in concurrent signup and expired code");
+  const good = process.env.DRIVER_MEMBER_DATABASE_URL;
+  process.env.DRIVER_MEMBER_DATABASE_URL = good.replace("driver_member_web","neondb_owner");
+  await call(account,503,"",racing);
+  process.env.DRIVER_MEMBER_DATABASE_URL = good;
+  const common = process.env.MACHINECARE_RESEND_API_KEY;
+  process.env.MACHINECARE_RESEND_API_KEY = "test";
+  await call(account,503,"",racing);
+  if (common===undefined) delete process.env.MACHINECARE_RESEND_API_KEY;
+  else process.env.MACHINECARE_RESEND_API_KEY = common;
   let count = 0;
   for (const dir of [".next/static","public"]) {
     for (const name of fs.readdirSync(dir,{recursive:true})) {
       if (/\.(js|map|json|html|txt|csv|md|rsc|jsonl)$/i.test(name)) {
         const file = dir + "/" + name;
-        clean(fs.readFileSync(file,"utf8"), file);
+        const body = fs.readFileSync(file,"utf8");
+        clean(body,file);
+        for (const card of cards) assert.ok(!body.includes(card.answer),file);
         count++;
       }
     }
   }
   assert.ok(count > 0);
-  const answers = fs.readFileSync("src/lib/driver-answers.ts","utf8");
-  for(const name of fs.readdirSync(".next/static",{recursive:true}).filter(n=>n.endsWith(".js"))) {
-    const text = fs.readFileSync(".next/static/"+name,"utf8");
-    for(const match of answers.matchAll(/"answer": "([^"]+)"/g)) assert.ok(!text.includes(match[1]),name);
-  }
+
   process.env.DRIVER_MEMBER_MODE = "pilot";
+  const mailCount = mail.length;
+  await call(account,403,"",signup);
+  process.env.DRIVER_MEMBER_PILOT_EMAIL = "pilot@example.invalid";
+  await call(account,403,"",signup);
+  assert.equal(mail.length,mailCount);
+  await sign({...signup,email:process.env.DRIVER_MEMBER_PILOT_EMAIL});
+  assert.equal(mail.length,mailCount+1);
   publicOnly(await chat("", "Driver Hub 설치 안내"));
   publicOnly(await chat("", "운전경력증명서",{service:"driver"},401));
   assert.equal(model.length,5);

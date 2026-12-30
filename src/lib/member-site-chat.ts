@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { memberAccess } from "./driver-members";
 import { driverHubAnswer } from "./driver-hub-chat";
 import { driverHubReleaseState } from "./driver-hub-release";
-import { answerDriverQuestion } from "./driver-answers";
+import { answerDriverQuestion, withheld } from "./driver-answers";
 import { privateQuestion } from "./driver-question";
 import { steps, usage } from "./driver-guide";
 import { callbackAvailable } from "./machinecare-callback-store";
@@ -54,7 +54,8 @@ export async function memberSiteChat(
     if (origin !== process.env.DRIVER_MEMBER_ORIGIN) return respond(basic, publicSources, { error: "origin" }, 403);
     if (/개인정보|환불|탈퇴|이메일|문의|가입|무료|유료|입금|공개버전|심사|다운로드|앱소개/.test(q)) return respond(basic, publicSources);
     if (privateQuestion(text) || text.length > 180) return respond("개인정보 없이 한 가지 주제만 질문해 주세요.");
-    if (!/450|451|실시간|원문|카페|댓글|개인별|보험금|수익보장/.test(q)) {
+    if (withheld(q)) return respond(uncertain);
+    if (!/449/.test(q)) {
       const items = /설치|접근성|권한|오버레이|다른앱위/.test(q) ? steps :
         /사용법|플랫폼선택|불빛표시|마커가안|마커가보이지/.test(q) ? usage : null;
       if (items) {
@@ -65,8 +66,8 @@ export async function memberSiteChat(
     }
     const answer = answerDriverQuestion(text);
     if (!answer || "error" in answer) return respond(uncertain);
-    return respond([answer.answer, answer.kind + " · " + answer.scope + " · " + answer.reviewed + " 확인", answer.source, answer.url].join("\n"),
-      [answer.source, answer.url]);
+    return respond([answer.answer, answer.kind + " · " + answer.scope + " · " + answer.reviewed + " 확인", ...answer.evidence.map(e => e.source + " · " + e.scope + "\n" + e.url)].join("\n"),
+      answer.evidence.flatMap(e => [e.source,e.url]));
   }
 
   const intent = classifyIntent(text);
