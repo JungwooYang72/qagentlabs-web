@@ -98,3 +98,22 @@ export async function verifyCode(handle: string, code: string, withdrawing: bool
   if (withdrawing) return row?.status === 204 ? true : null;
   return row?.status === 200 ? raw : null;
 }
+
+export type RagMeter = {
+  result: "ok" | "low" | "unavailable" | "rejected" | "error" | "cancelled";
+  input: number; output: number; balance: number | null; currency: string | null;
+};
+
+// Per account across devices. The database derives the daily actor from a live session.
+export async function reserveComposition(topic: string) {
+  const digest = await sessionDigest();
+  if (!digest) return;
+  const sql = database();
+  const ticket = token();
+  const [row] = await sql`SELECT driver_web.rag_reserve(${digest},${consentVersion},${key("rag:"+topic)},${ticket}) AS status`;
+  if (row.status !== 200) return;
+  return async (m: RagMeter) => {
+    const [done] = await sql`SELECT driver_web.rag_finish(${ticket},${m.result},${m.input},${m.output},${m.balance},${m.currency}) AS status`;
+    return done.status === 200;
+  };
+}

@@ -1,5 +1,6 @@
 {
-  "publicVersion": 449,
+  "publicVersion": 450,
+  "rolloutNotice": "Google Play에서 기기별로 업데이트 표시가 늦을 수 있습니다. 설치 후 앱 정보에서 버전을 확인하세요.",
   "submittedVersion": 450,
   "freeHeadline": "Driver Hub는 현재 무료입니다.",
   "freeNotice": "유료 전환 시 공식 사이트에 사전 공지합니다. 자동 결제되지 않습니다.",

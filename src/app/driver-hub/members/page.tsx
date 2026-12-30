@@ -1,3 +1,4 @@
+import { driverHubReleaseState } from "@/lib/driver-hub-release";
 import MemberSearch from "./MemberSearch";
 import { driverTopics } from "@/lib/driver-answers";
 import { redirect } from "next/navigation";
@@ -19,6 +20,7 @@ export default async function Members() {
         <nav className="mt-6 flex flex-wrap gap-5 text-blue-300">
           <a href="#installation">설치 안내</a><a href="#usage">상세 사용법</a><a href="#driver-info">대리기사 정보·챗봇</a>
         </nav>
+        <p className="mb-4">Google Play 공개 버전 {driverHubReleaseState().publicVersion} 기준입니다. {driverHubReleaseState().rolloutNotice} 이전 버전 자료는 각 답변의 적용 범위를 확인하세요.</p>
         <Guide />
         <MemberSearch topics={driverTopics()} />
       </> : <p role="alert">{access === 503 ? "지금 회원 자격을 확인할 수 없습니다." : "회원 승인 또는 유효기간을 확인해 주세요."} <a href="/driver-hub#support" className="underline">문의하기</a></p>}

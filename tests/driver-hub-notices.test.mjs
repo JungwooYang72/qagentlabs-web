@@ -22,6 +22,8 @@ test('공개 확인 후 publicVersion 한 곳만 올리면 심사 문구가 사�
   assert.match(notices.site, /현재 Google Play 공개 버전: 450/);
   assert.doesNotMatch(notices.site, /심사 중/);
   assert.match(notices.cafe, /현재 Google Play 공개 버전은 450/);
+  assert.ok(notices.cafe.includes(data.returnNotice450) && notices.cafe.includes(data.playUrl));
+  for (const note of data.releaseNotes[450]) assert.ok(notices.cafe.includes(note));
   assert.doesNotMatch(notices.cafe, /심사 중/);
 });
 
