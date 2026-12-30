@@ -1,10 +1,9 @@
 import { memberSiteChat } from "@/lib/member-site-chat";
 import { memberMode } from "@/lib/driver-members";
 import { NextResponse } from "next/server";
-import { classifyIntent, getRecommendation, retrieveContext, Intent } from "@/lib/rag/retriever";
-import { callbackAvailable } from "@/lib/machinecare-callback-store";
-import { MACHINECARE_PROMPT, machineCareGuard, machineCareConversationHazardReply } from "@/lib/machinecare-chat";
-import { isMachineCareInquiry, MACHINECARE_INQUIRIES } from "@/lib/machinecare";
+import { classifyIntent, retrieveContext } from "@/lib/rag/retriever";
+import { MACHINECARE_PROMPT, machineCareConversationHazardReply } from "@/lib/machinecare-chat";
+import { MACHINECARE_INQUIRIES } from "@/lib/machinecare";
 import { driverHubAnswer } from "@/lib/driver-hub-chat";
 
 const COMPANY_PROMPT = (contextString: string) => `당신은 'QAgentLabs'의 공식 컨설턴트 겸 AI 어시스턴트입니다.
@@ -69,54 +68,35 @@ export async function POST(req: Request) {
     if (!lastUserMessage) return NextResponse.json({ error: "질문을 입력해 주세요." }, { status: 400 });
     const hazard = machineCareConversationHazardReply(service as "company" | "machinecare" | "driver", lastUserMessage, userMessages.at(-2)?.content);
     if (hazard) return NextResponse.json({ reply: hazard, sources: ["MachineCare 공개 안내"], service });
-    if (memberMode() !== "off") {
-      return await memberSiteChat(service, userMessages.map(m => m.content), body.inquiry, req.headers.get("origin"));
+    if (memberMode() === "off") {
+      const reply = driverHubAnswer(service, lastUserMessage, userMessages.at(-2)?.content);
+      if (reply) return NextResponse.json({ reply, sources: ["Driver Hub 공식 안내"], service });
     }
-    const driverReply = driverHubAnswer(String(service), lastUserMessage, userMessages.at(-2)?.content);
-    if (driverReply) return NextResponse.json({ reply: driverReply, sources: ["Driver Hub 공식 안내"], service });
-    let systemPrompt: string;
-    let sources: string[] = [];
-    let recommendedPlan: string | null = null;
-    if (service === "machinecare") {
-      const inquiry = body.inquiry ?? "pc";
-      if (!isMachineCareInquiry(inquiry)) return NextResponse.json({ error: "문의 구분을 확인해 주세요." }, { status: 400 });
-      const acceptingCallbacks = await callbackAvailable();
-      const guarded = machineCareGuard(lastUserMessage, inquiry, userMessages.length === 1, acceptingCallbacks);
-      if (guarded) return NextResponse.json({ reply: guarded, sources: ["MachineCare 공개 안내"], service });
-      systemPrompt = MACHINECARE_PROMPT + "\n[현재 접수 상태]\n" + (acceptingCallbacks ? "콜백 접수 가능. 문의 양식에서 5개 필수 정보를 확인한 뒤 최종 제출합니다. 본부에서 확인 후 담당자 수동 배정. 방문 예약 확정 아님." : "콜백 접수 준비 중. 문의 안내에서 검토한 메모로 이메일을 작성하고 메일 앱에서 직접 전송합니다. 웹 접수 성공으로 안내하지 않습니다.") + "\n[현재 상담 분기]\n" + MACHINECARE_INQUIRIES[inquiry];
-      sources = ["MachineCare 공개 안내"];
-    } else {
-      if (/machinecare|머신케어|PC 점검/i.test(lastUserMessage)) {
-        return NextResponse.json({ reply: "QAgent MachineCare는 자체 개발한 점검 프로그램의 12개 항목을 기준으로 PC 상태를 확인하고 결과를 기록하는 출장 PC 점검·수리 서비스와 기업 PC 관리 상담을 운영합니다. 점검 결과 설명과 조치 범위, 장시간 작업의 본사 입고 절차를 안내합니다. 다운로드나 기사 로그인은 공개하지 않습니다. /machinecare에서 고객 상담 안내를 확인할 수 있습니다.", sources: ["MachineCare 서비스 개요"], service });
-      }
-      const intent = classifyIntent(lastUserMessage);
-      if (intent === Intent.DANGER || intent === Intent.UNRELATED) {
-        return NextResponse.json({ reply: "QAgentLabs 서비스 관련 문의를 안내합니다. 어떤 서비스를 찾으시는지 알려주세요.", sources: [] });
-      }
-      recommendedPlan = getRecommendation(lastUserMessage);
-      const company = retrieveContext(lastUserMessage, intent);
-      const contextString = company.contextString;
-      sources = company.sources;
-      systemPrompt = COMPANY_PROMPT(contextString);
-    }
+    const result = await memberSiteChat(service, userMessages.map(m => m.content), body.inquiry, req.headers.get("origin"));
+    if (result instanceof NextResponse) return result;
+    const { topic, context, fallback, link, sources, recommendedPlan, inquiry } = result;
     const apiKey = process.env.DEEPSEEK_API_KEY;
-    if (!apiKey) return NextResponse.json({ error: "상담 연결을 준비 중입니다. 회사 문의를 이용해 주세요." }, { status: 503 });
-    const response = await fetch("https://api.deepseek.com/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
-      body: JSON.stringify({
-        model: "deepseek-chat",
-        messages: [{ role: "system", content: systemPrompt }, ...messages],
-        temperature: 0.3,
-        max_tokens: 700,
-      }),
-      signal: AbortSignal.timeout(45000),
-    });
-    if (!response.ok) return NextResponse.json({ error: "상담 연결이 지연되고 있습니다. 잠시 후 다시 시도하거나 회사 문의를 이용해 주세요." }, { status: 502 });
-    const data = await response.json();
-    const reply = data.choices?.[0]?.message?.content;
-    if (typeof reply !== "string" || !reply.trim()) return NextResponse.json({ error: "상담 답변을 받지 못했습니다." }, { status: 502 });
-    return NextResponse.json({ reply, sources, recommendedPlan, service });
+    if (!apiKey) return fallback;
+    const systemPrompt = inquiry
+      ? MACHINECARE_PROMPT + "\n[상담 분기] " + MACHINECARE_INQUIRIES[inquiry] + "\n접수 상태는 문의 양식에서 확인합니다.\n" + context
+      : COMPANY_PROMPT(context + "\n" + retrieveContext(topic, classifyIntent(topic)).contextString);
+    try {
+      const response = await fetch("https://api.deepseek.com/chat/completions", {
+        method: "POST", cache: "no-store", redirect: "error",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
+        body: JSON.stringify({
+          model: "deepseek-chat",
+          messages: [{ role: "system", content: systemPrompt }, { role: "user", content: topic }],
+          temperature: 0.3, max_tokens: 700,
+        }),
+        signal: AbortSignal.timeout(45000),
+      });
+      if (!response.ok) return fallback;
+      const reply = (await response.json()).choices?.[0]?.message?.content;
+      if (typeof reply !== "string" || !reply.trim()) return fallback;
+      return NextResponse.json({ reply: link ? reply + "\n" + link : reply, sources, recommendedPlan, service },
+        { headers: { "Cache-Control": "private, no-store" } });
+    } catch { return fallback; }
   } catch (error: unknown) {
     return NextResponse.json({ error: error instanceof SyntaxError ? "요청 형식을 확인해 주세요." : "상담 연결을 완료하지 못했습니다. 회사 문의를 이용해 주세요." }, { status: error instanceof SyntaxError ? 400 : 502 });
   }

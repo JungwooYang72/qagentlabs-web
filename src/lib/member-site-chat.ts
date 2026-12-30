@@ -9,7 +9,7 @@ import { steps, usage } from "./driver-guide";
 import { callbackAvailable } from "./machinecare-callback-store";
 import { machineCareGuard } from "./machinecare-chat";
 import { isMachineCareInquiry } from "./machinecare";
-import { getRecommendation } from "./rag/retriever";
+import { classifyIntent, Intent, getRecommendation } from "./rag/retriever";
 import knowledge from "./rag/knowledge.json";
 import guides from "@/content/machinecare-guides.json";
 import machineCare from "./rag/machinecare.json";
@@ -28,8 +28,7 @@ const guidePatterns: Record<string, RegExp> = {
   "secure-boot": /secureboot|보안부팅/, "bitlocker-recovery": /bitlocker|비트로커/,
 };
 
-// In pilot and members mode this is a terminal dispatcher. Topic matching
-// selects public information only. It never authorizes a request or a model call.
+// Only static public topics can reach the company model. No request text is copied.
 export async function memberSiteChat(
   service: "company" | "driver" | "machinecare", questions: string[], inquiry: unknown, origin: string | null,
 ) {
@@ -37,6 +36,8 @@ export async function memberSiteChat(
     NextResponse.json({ reply, sources, service, ...extras }, { headers, status });
   const text = questions.at(-1)!.trim();
   const q = compact(text);
+  const sensitive = (value: string) => privateQuestion(value) || driver.test(compact(value)) ||
+    /카페|댓글|회원|원문|안드로이드|플레이스토어|googleplay|앱설치|사용법|설치안내|설치방법|권한설정|상세설치|기사정보|설치권한|기사용|콜카드|rag|마커|콜배정|콜잡|배차|대리앱|수락/.test(compact(value));
   const driverContext = service === "driver" || driver.test(q) ||
     (service === "company" && !pc.test(q) && !business.test(q) &&
       (/안드로이드|플레이스토어|googleplay|앱설치|사용법|설치안내|설치방법|권한설정|상세설치|기사정보|설치권한|기사용|콜카드|rag/.test(q) ||
@@ -68,6 +69,8 @@ export async function memberSiteChat(
       [answer.source, answer.url]);
   }
 
+  const intent = classifyIntent(text);
+  const localOnly = questions.some(sensitive) || intent === Intent.DANGER || intent === Intent.UNRELATED;
   if (service === "machinecare" || pc.test(q)) {
     const kind = service === "machinecare" ? inquiry ?? "pc" : "pc";
     if (!isMachineCareInquiry(kind)) return respond("문의 구분을 확인해 주세요.", [], {error: "inquiry"}, 400);
@@ -75,11 +78,20 @@ export async function memberSiteChat(
     const guard = machineCareGuard(text, kind, questions.length === 1, callbacks);
     if (guard) return respond(guard, ["MachineCare 공개 안내"]);
     const guide = guides.find(g => guidePatterns[g.slug]?.test(q));
-    if (guide) return respond(guide.answer + "\n/machinecare/guides/" + guide.slug, [guide.title]);
+    if (guide) {
+      const link = "/machinecare/guides/" + guide.slug;
+      const fallback = respond(guide.answer + "\n" + link, [guide.title]);
+      if (localOnly || service !== "machinecare" || !["slow-pc","wifi-not-working","disk-space-low","windows-wont-start","blue-screen"].includes(guide.slug)) return fallback;
+      return { topic: guide.title, context: guide.answer, sources: [guide.title], link, fallback, inquiry: kind };
+    }
     if (kind === "business" || /기업|자산관리/.test(q)) return respond("기업 PC 관리 상담은 점검 목적과 대략적인 기기 수, 지역을 알려 주세요. /machinecare", ["MachineCare 기업 상담"]);
     if (/전원|화면|켜져|켜지|안켜|증상|오류/.test(q)) return respond("화면에 표시되는 문구와 증상이 시작된 시점을 확인해 주세요. 분해나 초기화 전에 /machinecare/guides 에서 증상별 안내를 확인하세요.", ["MachineCare 증상 안내"]);
     const info = machineCare.find(k => k.id === (/방문|출장|예약/.test(q) ? "status" : "scope"))!;
-    return respond(info.content + "\n/machinecare", [info.title]);
+    const fallback = respond(info.content + "\n/machinecare", [info.title]);
+    if (!localOnly && service === "machinecare" && /출장|방문|점검범위|수리상담|수리절차/.test(q)) {
+      return { topic: info.title, context: info.content, sources: [info.title], link: "/machinecare", fallback, inquiry: kind };
+    }
+    return fallback;
   }
   // Only customer-facing company entries are eligible, never policies,
   // internal prompts or the legacy Driver Hub knowledge records.
@@ -87,8 +99,14 @@ export async function memberSiteChat(
     item, score: Math.max(0, ...[...item.keywords, item.title.replace(" 서비스", "")].map(compact)
       .filter(word => word.length >= 2 && !["가능해","설치","권한","같이","작업"].includes(word) && q.includes(word)).map(word => word.length)),
   })).sort((a,b) => b.score - a.score)[0];
-  if (match?.score) return respond(match.item.content, [match.item.title], { recommendedPlan: getRecommendation(text) });
-  if (business.test(q)) return respond("AI 자동화 서비스와 적용 범위는 /ai-automation 에서 확인하실 수 있습니다.", ["AI Automation"]);
+  if (match?.score || business.test(q)) {
+    const topic = match.score ? match.item.title : "업무 자동화 서비스 소개";
+    const context = match.score ? match.item.content : "AI 자동화 서비스와 적용 범위는 /ai-automation 에서 확인하실 수 있습니다.";
+    const recommendedPlan = getRecommendation(text);
+    const fallback = respond(context, [topic], { recommendedPlan });
+    if (localOnly || !/쇼핑몰|쿠팡|스마트스토어|자동화|erp|셀러|상세페이지|제조사|b2b|상품수|팀원|권한별|상품데이터|리뷰관리|업무연동|구축형|구독형|판매채널|플랜추천/.test(q)) return fallback;
+    return { topic, context, sources: [topic], link: "", fallback, recommendedPlan };
+  }
   if (/문의|연락|상담/.test(q)) return respond("회사 문의는 /contact 에서 접수해 주세요.", ["회사 문의"]);
   return respond(uncertain);
 }

@@ -14,6 +14,9 @@ const sessionName = "__Host-driver-session";
 const challengeName = "__Host-driver-challenge";
 const details = ["불빛 표시 설정", "다른 앱 위에 그리기 허용", "고용보험 경력 누락"];
 let outage = false;
+let mailLimited = false;
+let modelStatus = 200;
+const model = [];
 Object.assign(process.env, {
   NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1", DRIVER_MEMBER_ORIGIN: origin,
   DRIVER_MEMBER_MODE: "members",
@@ -28,7 +31,22 @@ global.fetch = async (input, init) => {
     if (outage) return new Response("", { status: 503 });
     const [cmd, k, v, ...args] = JSON.parse(init.body);
     let result;
-    if (cmd === "EVAL") {
+    if (cmd === "EVAL" && v === 3) {
+      const [member, signup, session, expected] = args;
+      assert.match(k, /DEL/);
+      result = Number(db.get(member) === expected && db.has(session));
+      if (result) for (const name of [member,signup,session]) db.delete(name);
+    } else if (cmd === "EVAL" && v === 2) {
+      const [signup, member, proof, record] = args;
+      assert.match(k, /NX/);
+      result = Number(db.get(signup) === proof);
+      if (result) {
+        db.delete(signup);
+        if (!db.has(member)) db.set(member,record);
+      }
+    } else if (cmd === "EVAL") {
+      assert.equal(v,1);
+      assert.equal(args[1],args[0].includes(":day:") ? 86400 : 3600);
       result = (db.get(args[0]) ?? 0) + 1;
       db.set(args[0], result);
     } else if (cmd === "SET") {
@@ -42,7 +60,13 @@ global.fetch = async (input, init) => {
     }
     return Response.json({ result });
   }
+  if (url.href === "https://api.deepseek.com/chat/completions") {
+    model.push({body:JSON.parse(init.body), headers:init.headers});
+    if (modelStatus !== 200) return new Response("", {status:modelStatus});
+    return Response.json({choices:[{message:{content:"모의 ERP 및 PC 안내"}}]});
+  }
   if (url.href === "https://api.resend.com/emails") {
+    if (mailLimited) return Response.json({name:"daily_quota_exceeded"}, {status:429});
     const msg = JSON.parse(init.body);
     assert.ok(msg.to[0].endsWith("@example.invalid"));
     mail.push(msg.text.match(/[0-9]{8}/)[0]);
@@ -147,6 +171,18 @@ async function publicChatCases() {
   assert.match((await chat("","ERP 연동이 가능한가요?",{mode:"automation"})).reply,/ERP/);
   assert.match((await chat("","회사 문의")).reply,/contact/);
   assert.match((await chat("","알 수 없는 자료 질문")).reply,/확인된 자료/);
+  assert.equal(model.length,2);
+  assert.match(model[0].body.messages[0].content,/MachineCare/);
+  assert.match(model[1].body.messages[0].content,/QAgentLabs/);
+  for (const query of [[user("Driver Hub"),user("ERP 연동")], "카페 원문으로 ERP 연동", "ERP 연동 010-0000-0000", "ERP 대리기사 권한"]) {
+    await chat("",query);
+  }
+  assert.equal(model.length,2);
+  assert.match((await chat("",[{role:"assistant",content:"private-marker"},user("private-marker ERP 연동")])).reply,/모의/);
+  modelStatus = 402;
+  assert.doesNotMatch((await chat("","ERP 연동")).reply,/모의/);
+  modelStatus = 200;
+  assert.equal(model.length,4);
   console.log("PASS public chat contexts, malformed requests, unrelated services", chatRequests);
 }
 async function activeChatCases(session) {
@@ -179,6 +215,56 @@ async function denied(cookie, status) {
 }
 function row(type, emailIndex = 0) {
   return [...db.keys()].filter(k => k.includes(":" + type + ":"))[emailIndex];
+}
+async function withdrawalCases() {
+  const registration = {...signup,email:"self@example.invalid"};
+  const owner = await sign(registration);
+  const second = await sign({...login,email:registration.email});
+  const remove = {action:"withdraw",confirm:"withdraw",email:registration.email};
+  assert.match((await call("/driver-hub/account",200,owner)).text,/웹 회원 탈퇴/);
+  await call(account,403,"",remove);
+  await call(account,403,owner,{...remove,email:signup.email});
+  await call(account,400,owner,{...remove,confirm:false});
+  await call(account,403,owner,remove,{origin:"https://untrusted.invalid"});
+  const pendingSignup = cookieFor(await call(account,200,"",registration),challengeName);
+  const oldCode = mail.at(-1);
+  const challenge = cookieFor(await call(account,200,owner,remove),challengeName);
+  const proof = {action:"confirm-withdraw",code:mail.at(-1)};
+  const active = owner + "; " + challenge;
+  const before = [...db.keys()].filter(x=>x.includes(":member:")).length;
+  const res = await call(account,200,active,proof);
+  assert.equal(cookieFor(res,sessionName),sessionName+"=");
+  assert.equal([...db.keys()].filter(x=>x.includes(":member:")).length,before-1);
+  await call(account,403,active,proof);
+  await call(account,403,pendingSignup,{action:"verify",code:oldCode});
+  await denied(owner,401);
+  await denied(second,403);
+  const again = await sign(registration);
+  await denied(second,403);
+  await call(api+"usage",200,again);
+  await chat(again,"private-marker ERP 연동");
+  assert.equal(model.length,5);
+  console.log("PASS withdrawal, confirmation, old signup invalidation, rejoin and stale sessions");
+}
+async function quotaCases() {
+  const total = [...db.keys()].find(x=>x.endsWith(":limit:total"));
+  const day = [...db.keys()].find(x=>x.includes(":limit:day:"));
+  const before = mail.length;
+  db.set(total,19);
+  db.set(day,74);
+  await call(account,200,"",{...login,email:"limit@example.invalid"});
+  await call(account,429,"",{...login,email:"limit@example.invalid"});
+  assert.equal(db.get(day),75);
+  db.set(total,0);
+  await call(account,429,"",{...login,email:"limit@example.invalid"});
+  assert.equal(db.get(day),76);
+  db.set(day,0);
+  mailLimited = true;
+  const blocked = await call(account,503,"",{...login,email:"limit@example.invalid"});
+  assert.equal(blocked.res.headers.getSetCookie().length,0);
+  mailLimited = false;
+  assert.equal(mail.length,before+1);
+  console.log("PASS hourly and UTC daily mail caps, provider refusal");
 }
 async function run() {
   await app.prepare();
@@ -267,6 +353,9 @@ async function run() {
   await call(account,403,bad,{action:"verify",code:mail.at(-1)});
   await call(account,429,"",login);
   console.log("PASS approval, withdrawal, expiry, missing account, outage, revocation, wrong code, throttling");
+  assert.equal(model.length,4);
+  await withdrawalCases();
+  await quotaCases();
   let count = 0;
   for (const dir of [".next/static","public"]) {
     for (const name of fs.readdirSync(dir,{recursive:true})) {
@@ -286,6 +375,23 @@ async function run() {
   process.env.DRIVER_MEMBER_MODE = "pilot";
   publicOnly(await chat("", "Driver Hub 설치 안내"));
   publicOnly(await chat("", "운전경력증명서",{service:"driver"},401));
+  assert.equal(model.length,5);
+  process.env.DRIVER_MEMBER_MODE = "off";
+  await chat("","Driver Hub 설치");
+  assert.equal(model.length,5);
+  await chat("","private-marker ERP 연동");
+  assert.equal(model.length,6);
+  for (const {body,headers} of model) {
+    assert.deepEqual(headers,{"Content-Type":"application/json",Authorization:"Bearer mock-only"});
+    assert.equal(body.messages.length,2);
+    assert.deepEqual(body.messages.map(m=>m.role),["system","user"]);
+    const titles = ["src/lib/rag/knowledge.json","src/content/machinecare-guides.json"]
+      .flatMap(file=>JSON.parse(fs.readFileSync(file,"utf8"))).filter(k=>k.category !== "driver").map(k=>k.title);
+    assert.ok(titles.includes(body.messages[1].content));
+    assert.equal(body.max_tokens,700);
+    assert.doesNotMatch(JSON.stringify(body),/private-marker|driver[ -]?hub|카페(?!24)|cafe\.naver|@example|010-0000|__Host-|접근성|고용보험|불빛 표시/i);
+  }
+  console.log("PASS isolated DeepSeek mock calls",model.length,"including prepaid refusal, no raw messages");
   assert.deepEqual(unexpected,[]);
   console.log("PASS public endpoint requests incl. inactive and active users",chatRequests);
   console.log("PASS static file scan", count, "files, no external requests");
