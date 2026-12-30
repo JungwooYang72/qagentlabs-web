@@ -1,3 +1,4 @@
+import { memberMode } from "./driver-members";
 import { driverHubReleaseState } from "./driver-hub-release";
 
 const named = /driver\s*hub|드라이버\s*허브|큐에이전트\s*드라이버|qagent\s*driver|대리기사|콜마너/i;
@@ -13,6 +14,12 @@ export function driverHubAnswer(service: string, question: string, previous = ""
       (r.pending ? ` ${r.submittedVersion}은 심사 중이며 현재 공개 버전에는 포함되지 않습니다.` : ""),
     `${r.freeHeadline} 별도 신청이나 입금 없이 이용합니다. ${r.freeNotice} 각 플랫폼 이용료는 별도입니다.`,
   ];
+  if (memberMode() === "members") {
+    lines.push("Google Play에서 회원가입 없이 앱을 설치할 수 있습니다. " + r.playUrl,
+      "설치 안내문·상세 사용법·대리기사 정보는 승인된 웹 회원용입니다. https://www.qagentlabs.com/driver-hub/account",
+      "회원 전용 챗봇 https://www.qagentlabs.com/driver-hub/members#driver-info\n 기존 이용권·환불·탈퇴 문의 " + r.supportEmail);
+    return lines.join("\n\n");
+  }
   if (r.pending && (question.includes(String(r.submittedVersion)) || /심사|미리보기|다음 버전/.test(question))) {
     lines.push(r.reviewNotice, r.pendingNotes.join("\n"));
     if (r.submittedVersion === 450) lines.push(r.returnNotice450, r.previewSafety450);

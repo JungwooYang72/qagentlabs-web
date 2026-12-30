@@ -1,3 +1,4 @@
+import { memberAccess, memberMode } from "@/lib/driver-members";
 import { NextResponse } from "next/server";
 import { classifyIntent, getRecommendation, retrieveContext, Intent } from "@/lib/rag/retriever";
 import { callbackAvailable } from "@/lib/machinecare-callback-store";
@@ -47,11 +48,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "상담 내용을 확인해 주세요." }, { status: 400 });
     }
     const service = body.service ?? (body.mode === "driver" ? "driver" : "company");
-    if (!["company", "machinecare", "driver"].includes(String(service)) ||
-        (body.mode !== undefined && !["driver", "automation"].includes(String(body.mode))) ||
+    if (typeof service !== "string" || !["company", "machinecare", "driver"].includes(String(service)) ||
+        (body.mode !== undefined && (typeof body.mode !== "string" || !["driver", "automation"].includes(body.mode))) ||
         (body.service !== undefined && body.mode !== undefined &&
           ((service === "driver") !== (body.mode === "driver") || service === "machinecare"))) {
       return NextResponse.json({ error: "지원하지 않는 상담 맥락입니다." }, { status: 400 });
+    }
+    if (service === "driver" && memberMode() === "members") {
+      const status = await memberAccess();
+      if (status !== 200) return NextResponse.json({ error: "membership_required" }, { status, headers: { "Cache-Control": "private, no-store" } });
     }
     const messages: ChatMessage[] = [];
     for (const item of body.messages) {
