@@ -1,4 +1,5 @@
-import { memberAccess, memberMode } from "@/lib/driver-members";
+import { memberSiteChat } from "@/lib/member-site-chat";
+import { memberMode } from "@/lib/driver-members";
 import { NextResponse } from "next/server";
 import { classifyIntent, getRecommendation, retrieveContext, Intent } from "@/lib/rag/retriever";
 import { callbackAvailable } from "@/lib/machinecare-callback-store";
@@ -47,22 +48,18 @@ export async function POST(req: Request) {
     if (!isRecord(body) || !Array.isArray(body.messages) || body.messages.length > 24) {
       return NextResponse.json({ error: "상담 내용을 확인해 주세요." }, { status: 400 });
     }
-    const service = body.service ?? (body.mode === "driver" ? "driver" : "company");
-    if (typeof service !== "string" || !["company", "machinecare", "driver"].includes(String(service)) ||
+    const service = body.service === undefined ? (body.mode === "driver" ? "driver" : "company") : body.service;
+    if ((service !== "company" && service !== "machinecare" && service !== "driver") ||
         (body.mode !== undefined && (typeof body.mode !== "string" || !["driver", "automation"].includes(body.mode))) ||
         (body.service !== undefined && body.mode !== undefined &&
           ((service === "driver") !== (body.mode === "driver") || service === "machinecare"))) {
       return NextResponse.json({ error: "지원하지 않는 상담 맥락입니다." }, { status: 400 });
     }
-    if (service === "driver" && memberMode() === "members") {
-      const status = await memberAccess();
-      if (status !== 200) return NextResponse.json({ error: "membership_required" }, { status, headers: { "Cache-Control": "private, no-store" } });
-    }
     const messages: ChatMessage[] = [];
     for (const item of body.messages) {
       if (!isRecord(item)) return NextResponse.json({ error: "잘못된 상담 내용입니다." }, { status: 400 });
       if (item.role === "system") continue; // Only the server selects system instructions.
-      if (!["user", "assistant"].includes(String(item.role)) || typeof item.content !== "string" || item.content.length > 4000) {
+      if ((item.role !== "user" && item.role !== "assistant") || typeof item.content !== "string" || item.content.length > 4000) {
         return NextResponse.json({ error: "상담 내용을 4,000자 이내로 입력해 주세요." }, { status: 400 });
       }
       messages.push({ role: item.role as ChatMessage["role"], content: item.content });
@@ -72,6 +69,9 @@ export async function POST(req: Request) {
     if (!lastUserMessage) return NextResponse.json({ error: "질문을 입력해 주세요." }, { status: 400 });
     const hazard = machineCareConversationHazardReply(service as "company" | "machinecare" | "driver", lastUserMessage, userMessages.at(-2)?.content);
     if (hazard) return NextResponse.json({ reply: hazard, sources: ["MachineCare 공개 안내"], service });
+    if (memberMode() !== "off") {
+      return await memberSiteChat(service, userMessages.map(m => m.content), body.inquiry, req.headers.get("origin"));
+    }
     const driverReply = driverHubAnswer(String(service), lastUserMessage, userMessages.at(-2)?.content);
     if (driverReply) return NextResponse.json({ reply: driverReply, sources: ["Driver Hub 공식 안내"], service });
     let systemPrompt: string;

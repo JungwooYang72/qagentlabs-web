@@ -14,10 +14,13 @@ export function driverHubAnswer(service: string, question: string, previous = ""
       (r.pending ? ` ${r.submittedVersion}은 심사 중이며 현재 공개 버전에는 포함되지 않습니다.` : ""),
     `${r.freeHeadline} 별도 신청이나 입금 없이 이용합니다. ${r.freeNotice} 각 플랫폼 이용료는 별도입니다.`,
   ];
-  if (memberMode() === "members") {
-    lines.push("Google Play에서 회원가입 없이 앱을 설치할 수 있습니다. " + r.playUrl,
+  if (memberMode() !== "off") {
+    lines.push(r.supportedApps.join("·") + "의 콜 정보를 분석해 조건에 맞는 콜을 표시합니다.",
+      "Google Play에서 회원가입 없이 앱을 설치할 수 있습니다. " + r.playUrl,
       "설치 안내문·상세 사용법·대리기사 정보는 승인된 웹 회원용입니다. https://www.qagentlabs.com/driver-hub/account",
-      "회원 전용 챗봇 https://www.qagentlabs.com/driver-hub/members#driver-info\n 기존 이용권·환불·탈퇴 문의 " + r.supportEmail);
+      "개인정보·삭제 요청 https://www.qagentlabs.com/privacy",
+      "기존 결제·환불 https://www.qagentlabs.com/refund",
+      "이용권·탈퇴 문의 " + r.supportEmail);
     return lines.join("\n\n");
   }
   if (r.pending && (question.includes(String(r.submittedVersion)) || /심사|미리보기|다음 버전/.test(question))) {
