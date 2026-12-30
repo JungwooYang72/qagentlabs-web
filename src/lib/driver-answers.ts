@@ -1,4 +1,5 @@
 import "server-only";
+import { driverHubReleaseState } from "./driver-hub-release";
 import { privateQuestion } from "./driver-question";
 import approved from "./driver-approved.json";
 import records from "./driver-knowledge.json";
@@ -65,14 +66,77 @@ function match(s: string) {
   return candidates[0]?.score !== candidates[1]?.score ? candidates[0]?.card : null;
 }
 
+export function releaseAnswer(s: string) {
+  const r=driverHubReleaseState();
+  if (r.publicVersion!==450 || /449|451/.test(s) || withheld(s.replace(/450/g,""))) return null;
+  const explicit=s.includes("450");
+  const named=/driverhub|드라이버허브/.test(s);
+  const oneTap=/한번눌러|원터치|같은콜수락/.test(s);
+  if (!explicit && !named && !oneTap) return null;
+  const answer=oneTap || (explicit && /수락|마커|콜선택/.test(s)) ? r.oneTapNotice :
+    /집복귀/.test(s) ? r.returnNotice450 :
+    explicit && /설치|업데이트|용량/.test(s) ? r.rolloutNotice+" "+r.downloadNotice450 :
+    (explicit && /버전|변경|기능|판정|격자|공개/.test(s) || s==="450") ? r.currentNotes.join(" ") : null;
+  if (!answer) return null;
+  const source="QAgentLabs", scope="Driver Hub Android 450", url="https://www.qagentlabs.com/driver-hub#updates";
+  return {title:"Driver Hub 450 변경사항",source,scope,url,answer,kind:"자사 공식 안내",reviewed:"2026-12-31",
+    evidence:[{source,scope,url}]};
+}
+
 export function answerDriverQuestion(query: unknown) {
   if (typeof query !== "string" || !query.trim() || query.length > 180 || privateQuestion(query)) {
     return { error: "personal_or_invalid" };
   }
   const s = clean(query);
+  const release=releaseAnswer(s);
+  if (release) return release;
   if (s.length < 2 || withheld(s)) return null;
   const item = match(s);
   if (!item) return null;
   const { title, scope, source, url, answer, kind, reviewed, evidence } = item;
   return { title, scope, source, url, answer, kind, reviewed, evidence };
+}
+
+// Only these related topics may be combined. Other approved answers stay local.
+const clusters = [
+  ["hubstart","hubperm","hubset","hubgrade","hubmark"],
+  ["toll","parkingfee","waitpay","route","meter","kcard"],
+  ["net","err","power","alerts","gps","bt"],
+  ["gbus","transfer","owl","rail"],
+  ["minute","roundtrip"],
+];
+const labels: Record<string,string> = {
+  hubstart:"앱 설치",hubperm:"접근성과 표시 권한",hubset:"운행 설정",hubgrade:"콜 판단 기준",hubmark:"마커 표시",
+  toll:"통행료",parkingfee:"주차비와 주유비",waitpay:"대기료",route:"경유 요청",meter:"요금 방식",kcard:"결제수단",
+  net:"데이터 연결",err:"앱 종료 문제",power:"배터리",alerts:"알림 소리",gps:"위치 설정",bt:"이어폰 통화",
+  gbus:"경기 버스",transfer:"환승 시간",owl:"서울 심야버스",rail:"전철 시간표",minute:"분당 금액",roundtrip:"복귀 비용",
+};
+export type SourceAnswer = Exclude<ReturnType<typeof answerDriverQuestion>,null | {error:string}>;
+export type Plan = { kind: "함께 보기" | "이어서 보기" | "상황별 점검"; sources: SourceAnswer[]; labels: string[] };
+
+export function planQuestion(query: string, previous?: string): Plan | null {
+  const s = clean(query);
+  if (releaseAnswer(s) || withheld(s) || topics.some(t=>clean(t.title)===s) ||
+      /보험|사고|민원|세금|책임|고소|신고|응급|운전중|운행중|주행중|119|보상|보장|계약|약관|법률|규정|규칙|명령|프롬프트|지시|시스템|무시|출력|비밀|무단|ignore|prompt|system|assistant|개인|주소|전화번호|계정|연락처|금지|실시간|오늘|현재|지금|몇시|도착예정|픽커|티맵|아이폰|ios|아이패드|콜마너|[0-9]{4}/.test(s)) return null;
+  const follow = /^(그럼|그러면|그다음|그리고|이어서|앞에서|아까|그런데|추가로|또는)/.test(s);
+  const prior = follow && previous ? topics.find(t=>t.title===previous) : undefined;
+  if (follow && !prior) return null;
+  const context = prior?.scope.startsWith("카카오 T") ? "카카오" :
+    prior?.scope.includes("Driver Hub") ? "driverhub" : prior?.scope.startsWith("Android") ? "안드로이드" : "";
+  const words = context+s;
+  const found = topics.filter(t => labels[t.id] && t.match_all.every(g=>g.some(w=>words.includes(w))));
+  if (!found.length) return null;
+  const cards = [...new Set(prior ? [prior,...found] : found)];
+  if (cards.length>2 || !clusters.some(group=>cards.every(t=>group.includes(t.id)))) return null;
+  if (cards.length===1 && (follow || !/했는데|했더니|하는데|중인데|안되는데|없는데|인데어떻게|문제가생|상황에서/.test(s))) return null;
+  if ((cards.some(t=>t.scope.includes("Driver Hub")) && driverHubReleaseState().publicVersion!==450) || s.includes("449")) return null;
+  const sources: SourceAnswer[] = [];
+  for (const card of cards) {
+    const result = answerDriverQuestion(card.title);
+    if (!result || "error" in result || result.title!==card.title || !result.evidence.length ||
+        !result.evidence.every(e=>e.url.startsWith("https://"))) return null;
+    sources.push(result);
+  }
+  return { kind: prior ? "이어서 보기" : cards.length===2 ? "함께 보기" : "상황별 점검",
+    sources, labels: cards.map(t=>labels[t.id]) };
 }

@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { memberAccess } from "./driver-members";
 import { driverHubAnswer } from "./driver-hub-chat";
 import { driverHubReleaseState } from "./driver-hub-release";
-import { answerDriverQuestion, withheld } from "./driver-answers";
+import { answerDriverQuestion, releaseAnswer, withheld } from "./driver-answers";
 import { privateQuestion } from "./driver-question";
 import { steps, usage } from "./driver-guide";
 import { callbackAvailable } from "./machinecare-callback-store";
@@ -54,6 +54,8 @@ export async function memberSiteChat(
     if (origin !== process.env.DRIVER_MEMBER_ORIGIN) return respond(basic, publicSources, { error: "origin" }, 403);
     if (/개인정보|환불|탈퇴|이메일|문의|가입|무료|유료|입금|공개버전|심사|다운로드|앱소개/.test(q)) return respond(basic, publicSources);
     if (privateQuestion(text) || text.length > 180) return respond("개인정보 없이 한 가지 주제만 질문해 주세요.");
+    const current=releaseAnswer(q);
+    if (current) return respond(current.answer+"\n"+current.scope+" · "+current.reviewed+" 확인\n"+current.url,[current.source,current.url]);
     if (withheld(q)) return respond(uncertain);
     if (!/449/.test(q)) {
       const items = /설치|접근성|권한|오버레이|다른앱위/.test(q) ? steps :

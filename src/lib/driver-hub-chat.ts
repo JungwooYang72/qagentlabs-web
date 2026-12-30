@@ -15,6 +15,7 @@ export function driverHubAnswer(service: string, question: string, previous = ""
     `${r.freeHeadline} 별도 신청이나 입금 없이 이용합니다. ${r.freeNotice} 각 플랫폼 이용료는 별도입니다.`,
   ];
   if (memberMode() !== "off") {
+    if (!r.pending && /버전|450|업데이트|변경/.test(question)) lines.push(r.rolloutNotice,"변경사항 https://www.qagentlabs.com/driver-hub#updates");
     lines.push(r.supportedApps.join("·") + "의 콜 정보를 분석해 조건에 맞는 콜을 표시합니다.",
       "Google Play에서 회원가입 없이 앱을 설치할 수 있습니다. " + r.playUrl,
       "설치 안내문·상세 사용법·대리기사 정보는 승인된 웹 회원용입니다. https://www.qagentlabs.com/driver-hub/account",

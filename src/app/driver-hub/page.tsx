@@ -27,7 +27,7 @@ const faqs = [
   ["콜을 자동으로 수락하거나 수입을 보장하나요?", `${release.useNotice} 배정이나 수입은 보장하지 않습니다.`],
   [`버전 ${release.submittedVersion}의 새 기능을 지금 쓸 수 있나요?`, release.pending
     ? `아직 Google Play 심사 중입니다. 현재 공개 버전은 ${release.publicVersion}입니다.`
-    : `현재 공개 버전은 ${release.publicVersion}입니다. Google Play에서 업데이트 후 휴대폰 설정의 앱 정보에서 설치 버전을 확인하세요.`],
+    : `현재 공개 버전은 ${release.publicVersion}입니다. ${release.rolloutNotice}`],
   ["설치하면 QAgent Driver에 가입되나요?", release.participationNotice],
 ];
 
@@ -126,7 +126,12 @@ export default function DriverHubPage() {
         <div className={panel}>
           <h3 className="text-lg font-bold text-white">버전 {release.publicVersion} · 현재 공개</h3>
           <Notes notes={release.currentNotes} />
-          {!locked && release.publicVersion === 450 && <p className="mt-4">{release.downloadNotice450}</p>}
+          {release.publicVersion === 450 && <>
+            <p className="mt-4">{release.rolloutNotice}</p>
+            <p className="mt-3">{release.returnNotice450}</p>
+            <p className="mt-3">{release.previewSafety450}</p>
+            <p className="mt-3">{release.downloadNotice450}</p>
+          </>}
         </div>
         {release.previous.map(({ version, notes }) => <details key={version} className={`mt-4 ${panel}`}>
           <summary className="cursor-pointer font-semibold">버전 {version} · 이전 공개 버전</summary>

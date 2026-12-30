@@ -1,4 +1,5 @@
 import { consentVersion, memberAccess, memberReady } from "@/lib/driver-members";
+import { driverHubReleaseState } from "@/lib/driver-hub-release";
 import AccountForm from "./AccountForm";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Driver Hub 웹 회원", robots: { index: false } };
@@ -8,7 +9,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const signedIn = await memberAccess() === 200;
   return <div className="bg-slate-950 text-slate-200 px-5 py-14 min-h-[70vh]">
     <div className="mx-auto max-w-lg space-y-5 leading-7">
-      <a className="text-blue-300" href="/driver-hub">← Driver Hub · Google Play 다운로드</a>
+      <a className="text-blue-300" href="/driver-hub">← Driver Hub · Google Play 공개 버전 {driverHubReleaseState().publicVersion} 다운로드</a>
       <h1 className="text-3xl text-white font-bold">{signedIn ? "웹 회원 계정" : signup ? "웹 회원가입" : "웹 회원 로그인"}</h1>
       <p>Google Play에서 앱을 설치하고 사용하는 데 웹 회원가입은 필요 없습니다. 웹 회원 자격은 앱 이용권, 기사 모집과 별개입니다.</p>
       {!memberReady() ? <p>회원 인증을 준비 중입니다. 잠시 후 다시 이용해 주세요.</p> : signedIn ?
