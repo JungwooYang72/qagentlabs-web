@@ -1,26 +1,9 @@
 import { NextResponse } from "next/server";
-import { classifyIntent, getRecommendation, retrieveContext, Intent, retrieveDriverContext } from "@/lib/rag/retriever";
+import { classifyIntent, getRecommendation, retrieveContext, Intent } from "@/lib/rag/retriever";
 import { callbackAvailable } from "@/lib/machinecare-callback-store";
 import { MACHINECARE_PROMPT, machineCareGuard, machineCareConversationHazardReply } from "@/lib/machinecare-chat";
 import { isMachineCareInquiry, MACHINECARE_INQUIRIES } from "@/lib/machinecare";
-import { driverHubReleaseState } from "@/lib/driver-hub-release";
-
-const driverRelease = driverHubReleaseState();
-const DRIVER_SYSTEM_PROMPT = `당신은 QAgent Driver Hub의 공식 안내 도우미입니다.
-현재 Google Play 공개 버전은 ${driverRelease.publicVersion}입니다. ${driverRelease.pending ? `${driverRelease.submittedVersion}은 심사 중이며 새 기능을 현재 제공 기능으로 설명하지 않습니다.` : ""}
-지원 앱: ${driverRelease.supportedApps.join("·")}.
-현재 공개 버전 변경사항: ${driverRelease.currentNotes.join(" ")}
-현재 사용 방식: ${driverRelease.publicVersion >= 450 ? driverRelease.pendingUseNotice : driverRelease.supportedVersionNotice}
-한국시간 ${driverRelease.freeEndKst}까지 무료로 이용할 수 있습니다. 1월 31일 밤 운행까지 이용 가능하며 자동 결제되지 않습니다. 각 플랫폼 자체 이용료는 별도입니다.
-무료 이용 이후 연장 여부와 유료 운영 방식·금액은 아직 확정되지 않았습니다. 이전 2026년 10월 요금표와 입금·신청 안내를 현재 정책으로 안내하지 않습니다.
-설치·무료 이용을 위해 별도 가입, 참여 신청, 신청서 작성이나 입금이 필요하지 않습니다. Google Play에서 설치·업데이트하고 앱 안내에 따라 권한을 설정합니다.
-QAgent Driver 참여는 앱 설치·무료 이용과 분리된 자발적 절차이며 별도 신청 접수는 준비 중입니다. 설치 기록을 회원 또는 참여자 명단으로 취급하지 않습니다.
-Google Play 설치·업데이트: ${driverRelease.playUrl}
-설치·설정·버전 이력·FAQ: https://www.qagentlabs.com/driver-hub
-기기 변경·오류 비공개 문의: ${driverRelease.supportEmail}. 개인정보·기기 승인 코드를 공개 댓글에 남기지 않도록 안내합니다.
-현재 공개 버전의 기능·무료 이용 종료 시각과 공식 링크를 우선 안내합니다. 451은 로컬 시험만 완료되었고 공개 기능이 아닙니다.
-자동수락·자동 연속 클릭·배정 보장으로 설명하지 않습니다. 검증되지 않은 속도 배수·수입 증가 수치나 픽업거리 제한 확대·해제 권고를 하지 않습니다.
-공개 답변에 계좌번호, 이전 유료 신청폼, 관리자용 폼 편집 링크나 응답 시트 링크를 넣지 않습니다.`;
+import { driverHubAnswer } from "@/lib/driver-hub-chat";
 
 const COMPANY_PROMPT = (contextString: string) => `당신은 'QAgentLabs'의 공식 컨설턴트 겸 AI 어시스턴트입니다.
 컨설턴트처럼 전문적으로 방향을 제시하며, 너무 사과하거나 회피하지 말고 짧고 명확하게 답변하세요.
@@ -84,6 +67,8 @@ export async function POST(req: Request) {
     if (!lastUserMessage) return NextResponse.json({ error: "질문을 입력해 주세요." }, { status: 400 });
     const hazard = machineCareConversationHazardReply(service as "company" | "machinecare" | "driver", lastUserMessage, userMessages.at(-2)?.content);
     if (hazard) return NextResponse.json({ reply: hazard, sources: ["MachineCare 공개 안내"], service });
+    const driverReply = driverHubAnswer(String(service), lastUserMessage, userMessages.at(-2)?.content);
+    if (driverReply) return NextResponse.json({ reply: driverReply, sources: ["Driver Hub 공식 안내"], service });
     let systemPrompt: string;
     let sources: string[] = [];
     let recommendedPlan: string | null = null;
@@ -95,10 +80,6 @@ export async function POST(req: Request) {
       if (guarded) return NextResponse.json({ reply: guarded, sources: ["MachineCare 공개 안내"], service });
       systemPrompt = MACHINECARE_PROMPT + "\n[현재 접수 상태]\n" + (acceptingCallbacks ? "콜백 접수 가능. 문의 양식에서 5개 필수 정보를 확인한 뒤 최종 제출합니다. 본부에서 확인 후 담당자 수동 배정. 방문 예약 확정 아님." : "콜백 접수 준비 중. 문의 안내에서 검토한 메모로 이메일을 작성하고 메일 앱에서 직접 전송합니다. 웹 접수 성공으로 안내하지 않습니다.") + "\n[현재 상담 분기]\n" + MACHINECARE_INQUIRIES[inquiry];
       sources = ["MachineCare 공개 안내"];
-    } else if (service === "driver") {
-      const driver = retrieveDriverContext(lastUserMessage);
-      systemPrompt = DRIVER_SYSTEM_PROMPT + "\n[참고 FAQ]\n" + driver.contextString;
-      sources = driver.sources;
     } else {
       if (/machinecare|머신케어|PC 점검/i.test(lastUserMessage)) {
         return NextResponse.json({ reply: "QAgent MachineCare는 자체 개발한 점검 프로그램의 12개 항목을 기준으로 PC 상태를 확인하고 결과를 기록하는 출장 PC 점검·수리 서비스와 기업 PC 관리 상담을 운영합니다. 점검 결과 설명과 조치 범위, 장시간 작업의 본사 입고 절차를 안내합니다. 다운로드나 기사 로그인은 공개하지 않습니다. /machinecare에서 고객 상담 안내를 확인할 수 있습니다.", sources: ["MachineCare 서비스 개요"], service });
