@@ -68,9 +68,9 @@ export async function compose(plan: Plan) {
   const body=requestFor(plan);
   // UTF-8 bytes with a template allowance. Never truncate evidence or drop qualifiers.
   if (Buffer.byteLength(body)+512>maxInput) return;
-  const finish=await reserveComposition(plan.sources.map(s=>s.title).sort().join("|")).catch(()=>undefined);
-  if (!finish) return;
-  const meter: RagMeter = {result:"unavailable",input:0,output:0,balance:null,currency:null};
+  const reservation=await reserveComposition(plan.sources.map(s=>s.title).sort().join("|")).catch(()=>undefined);
+  if (!reservation) return;
+  const meter: RagMeter = {result:"unavailable",input:0,output:0};
   const headers={Authorization:"Bearer "+apiKey,"Content-Type":"application/json"};
   const options = {headers,redirect:"error",cache:"no-store",signal:AbortSignal.timeout(7500)} as const;
   let result;
@@ -80,10 +80,11 @@ export async function compose(plan: Plan) {
       const data=await check.json();
       const entry=Array.isArray(data.balance_infos) && data.balance_infos.find((e: {currency:string})=>["USD","CNY"].includes(e?.currency));
       if (entry && typeof entry.total_balance==="string" && /^-?\d{1,10}(\.\d+)?$/.test(entry.total_balance)) {
-        meter.currency=entry.currency;
-        meter.balance=Number(entry.total_balance);
-        meter.result="low";
-        if (data.is_available===true && meter.balance>=(entry.currency==="USD"?0.01:0.1)) {
+        // Pass the original decimal string. Only an atomic database hold can
+        // authorize a send, even when multiple workers observe the same balance.
+        const hold=await reservation.hold(entry.total_balance,entry.currency);
+        if (hold===402 || data.is_available===false) meter.result="low";
+        if (data.is_available===true && hold===200) {
           meter.result="cancelled";
           if (await memberAccess()===200 && !options.signal.aborted) {
             meter.result="error";
@@ -105,5 +106,5 @@ export async function compose(plan: Plan) {
       }
     }
   } catch { /* No provider errors, credentials or user data in logs. No retries. */ }
-  if (await finish(meter).catch(()=>false)) return result;
+  if (await reservation.finish(meter).catch(()=>false)) return result;
 }
