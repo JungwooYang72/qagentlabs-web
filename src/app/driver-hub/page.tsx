@@ -12,7 +12,7 @@ const mail = `mailto:${release.supportEmail}?subject=${encodeURIComponent("Drive
 
 const sections = [
   ["notice", "최신 공지"], ["installation", "설치·권한"], ["usage", "사용법"],
-  ["support", "문의·이용권"], ["updates", "버전 이력"], ["participation", "참여 안내"], ["faq", "FAQ"],
+  ["support", "문의·이용권"], ["updates", "버전 이력"], ["participation", "회원·제휴"], ["faq", "FAQ"],
 ];
 
 const steps = [
@@ -37,7 +37,7 @@ const faqs = [
 
 function InstallButton() {
   return <a className={`${action} bg-blue-600 text-white hover:bg-blue-500`} href={release.playUrl} target="_blank" rel="noopener noreferrer">
-    <Play className="mr-2 h-4 w-4 shrink-0" aria-hidden="true" />Google Play 설치·업데이트
+    <Play className="mr-2 h-4 w-4 shrink-0" aria-hidden="true" />Google Play 설치·업데이트 · 공개 버전 {release.publicVersion}
   </a>;
 }
 
@@ -73,6 +73,7 @@ export default function DriverHubPage() {
           <InstallButton />
           <a href="#installation" className={`${action} border border-slate-600 text-white hover:bg-slate-800`}>설치와 사용법 보기</a>
         </div>
+        {release.pending && <a className="mt-4 inline-block font-semibold text-amber-200 underline underline-offset-4" href="#preview">버전 {release.submittedVersion} 변경사항 미리보기 · 심사 중</a>}
         <nav aria-label="Driver Hub 페이지 안내" className="mt-6 flex flex-wrap justify-center gap-x-5 text-sm text-blue-300">
           {sections.map(([id, label]) => <a className="py-2.5 hover:underline" key={id} href={"#" + id}>{label}</a>)}
         </nav>
@@ -86,12 +87,21 @@ export default function DriverHubPage() {
           <p className="mt-2">{release.freeNotice}</p>
           <p className="mt-2">이전 신청서나 입금 안내를 받으셨나요? 무료 이용에는 가입·승인코드 제출·입금이 필요 없습니다. {release.refreshNotice}</p>
           <p className="mt-3"><a className={link} href="#support">승인 대기·만료·기기 변경 문의</a></p>
-          {release.pending && <p className="mt-3 text-amber-200">버전 {release.submittedVersion}은 아직 심사 중입니다. <a href="#updates" className="underline">공개 전 변경사항 보기</a></p>}
         </div>
+        {release.pending && <aside id="preview" aria-labelledby="preview-title" className="scroll-mt-20 mt-5 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-5">
+          <h3 id="preview-title" className="text-lg font-bold text-amber-200">버전 {release.submittedVersion} · Google Play 심사 중 · 변경사항 미리보기</h3>
+          <p className="mt-2 text-amber-100">{release.reviewNotice}</p>
+          <Notes notes={release.pendingNotes} />
+          {release.submittedVersion === 450 && <>
+            <p className="mt-4">{release.returnNotice450}</p>
+            <p className="mt-3 text-amber-100">{release.previewSafety450}</p>
+            <p className="mt-3">{release.downloadNotice450}</p>
+          </>}
+        </aside>}
       </Section>
 
       <Section id="installation" title="처음 설치할 때와 업데이트할 때">
-        <p className="mb-5">운행 전에 네트워크와 저장공간을 확인하세요. {release.publicVersion === 450 && release.downloadNotice450}</p>
+        <p className="mb-5">지금 Google Play에서 설치할 수 있는 공개 버전은 {release.publicVersion}입니다. 운행 전에 네트워크와 저장공간을 확인하세요. {release.publicVersion === 450 && release.downloadNotice450}</p>
         <ol className="grid gap-4 md:grid-cols-2">
           {steps.map(([title, text], i) => <li key={title} className={panel}>
             <h3 className="mb-2 font-bold text-white"><span className="mr-3 text-blue-300">0{i + 1}</span>{title}</h3>
@@ -121,7 +131,7 @@ export default function DriverHubPage() {
               <p>안전한 곳에 정차한 뒤 승인 상태와 플랫폼 선택, 접근성 서비스, 다른 앱 위에 표시 권한을 확인하세요. ‘사용자 종료 상태’라면 ‘실행 재개’를 누르세요. 조건에 맞지 않는 콜은 표시되지 않을 수 있습니다.</p>
             </div>
           </div>
-          {release.publicVersion >= 450 && <p className="mt-5">‘집 복귀’의 등급 예외는 등록한 동네에만 적용되며 요금·분당 수익·픽업 거리 조건은 유지됩니다.</p>}
+          {release.publicVersion >= 450 && <p className="mt-5">{release.returnNotice450}</p>}
         </Section>
       </div>
 
@@ -138,29 +148,22 @@ export default function DriverHubPage() {
       </Section>
 
       <Section id="updates" title="버전 이력">
+        {release.pending && <p className="mb-4"><a className={link} href="#preview">심사 중인 버전 {release.submittedVersion} 변경사항 보기</a></p>}
         <div className={panel}>
           <h3 className="text-lg font-bold text-white">버전 {release.publicVersion} · 현재 공개</h3>
           <Notes notes={release.currentNotes} />
           {release.publicVersion === 450 && <p className="mt-4">{release.downloadNotice450}</p>}
         </div>
-        {release.pending && <aside className="mt-5 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-5">
-          <h3 className="text-lg font-bold text-amber-200">버전 {release.submittedVersion} · Google Play 심사 중</h3>
-          <p className="mt-2 text-amber-100">{release.reviewNotice}</p>
-          <Notes notes={release.pendingNotes} />
-          {release.submittedVersion === 450 && <>
-            <p className="mt-4">{release.oneTapNotice}</p>
-            <p className="mt-3">{release.downloadNotice450}</p>
-          </>}
-        </aside>}
         {release.previous.map(({ version, notes }) => <details key={version} className={`mt-4 ${panel}`}>
           <summary className="cursor-pointer font-semibold">버전 {version} · 이전 공개 버전</summary>
           <Notes notes={notes} />
         </details>)}
       </Section>
 
-      <Section id="participation" title="QAgent Driver 참여 안내">
+      <Section id="participation" title="회원·QAgent Driver 참여와 제휴 문의">
         <p>{release.participationNotice} 설치 기록을 회원이나 참여 신청 명단으로 사용하지 않습니다. 신청 방법과 개인정보 수집·동의 범위가 정해지면 이 페이지에서 안내하겠습니다.</p>
-        <p className="mt-3">설치·사용법과 최신 공지는 이 공식 페이지에서 확인하세요. 기사님 간 소통은 <a className={link} href={DRIVER_HUB_CAFE_URL} target="_blank" rel="noopener noreferrer">네이버 카페</a>를 이용해 주세요.</p>
+        <p className="mt-3">회원 가입 없이 설치와 이용이 가능합니다. 광고·제휴 문의는 <a href={mail} className={link}>공식 지원 이메일</a>로 보내 주세요.</p>
+        <p className="mt-3">설치·사용법, 변경사항과 문의 방법은 이 페이지에서 확인하세요. <a className={link} href={DRIVER_HUB_CAFE_URL} target="_blank" rel="noopener noreferrer">네이버 카페</a>에는 배포 공지만 공유합니다.</p>
       </Section>
 
       <Section id="faq" title="자주 묻는 질문">

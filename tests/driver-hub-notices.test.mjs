@@ -11,10 +11,10 @@ const data = { ...source, publicVersion: 449, submittedVersion: 450 };
 test('심사 중 기능은 공개 버전과 카페 수동 공지에서 분리한다', () => {
   const notices = renderDriverHubNotices(data);
   assert.match(notices.site, /450 심사 중 · 공개 전/);
-  assert.match(notices.site, /한 번 눌러 같은 콜의 확인과 수락/);
+  for (const note of data.releaseNotes[450]) assert.ok(notices.site.includes(note));
+  assert.match(notices.site, /도착 후보가 모두 C등급 이상/);
   assert.match(notices.cafe, /현재 Google Play 공개 버전은 449/);
-  assert.doesNotMatch(notices.cafe, /한 번 눌러 같은 콜의 확인과 수락/);
-  assert.match(notices.cafe, /참여 신청은 설치와 별개/);
+  assert.doesNotMatch(notices.cafe, /450|심사 중|한 번 눌러|참여 신청|331MB/);
 });
 
 test('공개 확인 후 publicVersion 한 곳만 올리면 심사 문구가 사라진다', () => {

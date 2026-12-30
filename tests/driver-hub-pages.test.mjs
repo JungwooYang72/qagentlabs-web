@@ -52,13 +52,26 @@ for (const v of [449, 450]) {
     assert.ok(driverHubAnswer("company", "입금할까요?", "Driver Hub").includes("입금 없이"));
     assert.doesNotMatch(html, /docs\.google|forms\.gle|최근 판정|무료 베타 신청|451/);
     for (const match of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + match[1] + '"'));
+    assert.equal(html.split("Google Play 설치·업데이트 · 공개 버전 " + v).length, 3);
+    assert.match(html, /광고·제휴 문의/);
     if (v === 449) {
-      const current = html.split('<aside')[0];
+      const current = html.replace(/<aside[^>]*>[\s\S]*?<\/aside>/, "");
+      const preview = html.split('<aside')[1].split('</aside>')[0];
+      assert.ok(html.indexOf('<aside') < html.indexOf('id="installation"'));
+      assert.match(meta.description, /450 심사 중/);
+      assert.match(preview, /지금 설치할 수 있는 버전은 449/);
+      assert.doesNotMatch(preview, /href=|배포 완료/);
+      const answer = driverHubAnswer("company", "450 변경사항", "Driver Hub");
+      for (const part of [preview, answer]) {
+        assert.match(part, /450은 Google Play에 제출되어 심사 중/);
+        assert.ok(part.includes(data.previewSafety450));
+        for (const note of data.releaseNotes[450]) assert.ok(part.includes(note));
+      }
       assert.doesNotMatch(current + reply, /한 번 눌러|331MB/);
       assert.match(html, /450 · Google Play 심사 중/);
       assert.match(privacy, /450 \(심사 중\)/);
     } else {
-      assert.doesNotMatch(html + privacy + reply, /심사 중/);
+      assert.doesNotMatch(html + privacy + reply + meta.description, /심사 중|#preview/);
       assert.match(html, /449 · 이전 공개 버전/);
       for (const part of [html, privacy, reply]) assert.match(part, /한 번 눌러 같은 콜 수락/);
     }

@@ -17,7 +17,7 @@ export function releaseState(data) {
     currentNotes: notesFor(publicVersion),
     pending,
     pendingNotes: pending ? notesFor(submittedVersion) : [],
-    reviewNotice: pending ? `버전 ${submittedVersion}은 Google Play 심사 중입니다. 현재 공개 버전 ${publicVersion}에는 다음 변경사항이 적용되지 않습니다.` : "",
+    reviewNotice: pending ? `버전 ${submittedVersion}은 Google Play에 제출되어 심사 중입니다. 지금 설치할 수 있는 버전은 ${publicVersion}입니다. 아래 변경사항은 ${submittedVersion} 공개 후에 이용할 수 있습니다.` : "",
     useNotice: publicVersion >= 450 ? data.oneTapNotice : data.supportedVersionNotice,
     previous: Object.keys(releaseNotes).map(Number)
       .filter(version => version < publicVersion)
