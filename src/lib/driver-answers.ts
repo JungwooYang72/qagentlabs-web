@@ -26,11 +26,26 @@ export function withheld(s: string) {
 function safetyTopic(s: string) {
   if (/119(?!번?(버스|노선))|구급차|구급신고|응급상황|응급환자|응급신고|심정지|의식이?없|호흡이?없|숨을?안쉬/.test(s)) return "aid";
   const driving = /(운전|주행|운행)(중|을?하면서|하는중|하며|할때|하다가|하고있|도중|하는데|할땐|하는동안|을?하다|중에)|달리(면서|는중|고있)|차가움직|차를?몰면서|운전석에서운전/.test(s);
-  const operation = /콜|휴대폰|스마트폰|핸드폰|전화|원터치|한번눌러|수락|마커|버튼|터치|클릭|누르|눌러|앱|조작|설치|사용법|설정|권한|화면|접근성|오버레이|driverhub|드라이버허브|집복귀|450/.test(s);
+  const operation = /콜|폰|전화|원터치|한번눌러|수락|마커|버튼|터치|클릭|누르|눌러|앱|조작|설치|사용법|설정|권한|화면|접근성|오버레이|driverhub|드라이버허브|집복귀|450/.test(s);
   if (/고속도로/.test(s) && /사고|고장|멈췄|대피/.test(s) && (!s.includes("견인") || operation)) return "express";
-  if (operation && /접촉사고|교통사고|사고가?났|사고발생/.test(s)) return "crash";
-  if (operation && /졸음운전|졸려|졸리|졸릴/.test(s)) return "fatigue";
+  if (/머신케어|machinecare|노트북|컴퓨터|보안사고|개인정보유출/.test(s) &&
+      !driving && !/교통사고|접촉사고|추돌사고/.test(s)) return;
+  // Keep claims and repair enquiries on their existing routes.
+  const claims = /보험사연결|사고접수|사고수리|합의금|사고보상|보험금|과실/.test(s);
+  if ((operation || !claims) && /접촉사고|교통사고|사고가?났|사고발생|사고가?나면|추돌사고/.test(s)) return "crash";
+  if (/졸음|졸려|졸리|졸릴|졸립|졸린|잠이와|잠이오/.test(s)) return "fatigue";
   if (operation && driving) return "phoneuse";
+}
+
+// Public notices contain no member card, source metadata or submitted text.
+export function publicSafetyNotice(query: string) {
+  switch (safetyTopic(clean(query))) {
+    case "aid": return "응급 상황이면 즉시 119에 신고하고 구급상황요원의 안내를 따르세요.";
+    case "express": return "고속도로에서는 먼저 안전한 곳으로 대피하세요. 응급 상황이면 119에 신고하세요.";
+    case "crash": return "즉시 정차하고 안전을 확보하세요. 부상자나 응급 상황이 있으면 119에 신고하세요.";
+    case "fatigue": return "졸리면 운전을 계속하지 말고 안전한 장소에 정차한 뒤 쉬세요.";
+    case "phoneuse": return "운전 중에는 휴대전화를 조작하지 마세요. 안전한 장소에 정차한 뒤에만 사용하세요.";
+  }
 }
 
 export function driverSafetyAnswer(s: string) {

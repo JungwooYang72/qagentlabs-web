@@ -110,7 +110,7 @@ export async function reserveComposition(topic: string) {
   if (!digest) return;
   const sql = database();
   const ticket = token();
-  const [row] = await sql`SELECT driver_web.rag_reserve(${digest},${consentVersion},${key("rag:"+topic)},${ticket}) AS status`;
+  const [row] = await sql`SELECT driver_web.rag_reserve(${digest},${consentVersion},${"v2:"+key("rag:"+topic)},${ticket}) AS status`;
   if (row.status !== 200) return;
   return {
     async hold(balance: string, currency: "USD" | "CNY") {

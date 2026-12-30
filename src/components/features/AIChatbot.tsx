@@ -45,7 +45,7 @@ function ChatPanel({ service, isOpen, close, reset }: { service: Service; isOpen
         }), signal: controller.signal,
       });
       const data = await response.json();
-      if (!response.ok || typeof data.reply !== "string") throw new Error("response");
+      if ((!response.ok && data.publicSafety !== true) || typeof data.reply !== "string") throw new Error("response");
       setMessages(previous => [...previous, { sender: "ai", text: data.reply }]);
     } catch {
       if (!controller.signal.aborted) setMessages(previous => [...previous, { sender: "ai", text: "상담 연결을 완료하지 못했습니다. 잠시 후 다시 시도하거나 회사 문의를 이용해 주세요." }]);
