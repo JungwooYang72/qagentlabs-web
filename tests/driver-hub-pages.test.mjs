@@ -31,6 +31,20 @@ function load(file, version, mode = 'off') {
   return exports;
 }
 
+test("450의 전국 지원 범위를 공개 첫 화면·공지·449 비교에 표시한다", () => {
+  const page = v => renderToStaticMarkup(load("app/driver-hub/page.tsx", v, "members").default());
+  const html = page(450);
+  const header = html.split("</header>")[0];
+  const notice = html.split('id="notice"')[1].split("</section>")[0];
+  const updates = html.split('id="updates"')[1].split("</details>")[0];
+  assert.match(header, /<h1[^>]*>QAgent Driver Hub 450.*전국 서비스 확대.*<\/h1>/);
+  assert.match(header, /전국 도착지의 주소와 지역 등급.*복귀 지역/);
+  assert.match(notice, /전국 서비스 확대.*선택하지 않은 곳도.*실운행 검증은 완료되지.*보장하지.*href="#updates"/);
+  assert.match(updates.split("<details")[0], /449 대비.*전국 서비스 확대.*서울·경기·인천.*450에서는.*전국/);
+  for (const v of [449, 450]) for (const note of data.releaseNotes[v]) assert.ok(updates.includes(note));
+  assert.doesNotMatch(page(449), /전국 서비스 확대/);
+});
+
 for (const v of [449, 450]) {
   test(`버전 ${v}에 맞춰 사용법, 이력, 검색 설명, 개인정보, 상담을 함께 전환한다`, () => {
     const html = renderToStaticMarkup(load("app/driver-hub/page.tsx", v).default());

@@ -8,6 +8,7 @@ import { DRIVER_HUB_CAFE_URL } from "@/lib/driver-hub";
 import { driverHubReleaseState } from "@/lib/driver-hub-release";
 
 const release = driverHubReleaseState();
+const coverage = release.publicVersion === 450 ? release.coverage450 : null;
 const panel = "rounded-2xl border border-slate-800 bg-slate-900/50 p-5 md:p-6";
 const link = "text-blue-300 underline underline-offset-4";
 const action = "inline-flex items-center justify-center rounded-xl px-5 min-h-12 text-base font-semibold";
@@ -55,12 +56,16 @@ export default function DriverHubPage() {
   const locked = mode === "members";
   return <div lang="ko" className="w-full bg-slate-950 pb-12 text-base leading-7 text-slate-300 break-keep [overflow-wrap:anywhere]">
     <header className="border-b border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950">
-      <div className="mx-auto max-w-5xl px-5 py-10 text-center md:py-16">
+      <div className="mx-auto max-w-5xl px-5 py-7 text-center md:py-12">
         <p className="text-sm font-semibold text-blue-300">Google Play 공개 버전 {release.publicVersion}
           {release.pending && <span className="text-amber-200"> · {release.submittedVersion} 심사 중</span>}
         </p>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white md:text-6xl">QAgent <span className="text-blue-400">Driver Hub</span></h1>
-        <p className="mx-auto mt-4 max-w-xl">{release.supportedApps.join("·")}의 콜 정보를 분석해 요금과 거리 등 조건에 맞는 콜을 표시합니다.</p>
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white md:text-4xl">
+          QAgent Driver Hub {release.publicVersion}
+          {coverage && <span className="mt-2 block text-4xl text-blue-400 md:text-6xl">{coverage.headline}</span>}
+        </h1>
+        {coverage && <p className="mx-auto mt-4 max-w-xl text-balance font-semibold text-blue-100 md:text-xl">{coverage.summary}</p>}
+        <p className="mx-auto mt-3 max-w-xl text-balance">{release.supportedApps.join("·")}의 콜 정보를 분석해 요금과 거리 등 조건에 맞는 콜을 표시합니다.</p>
         <div className="mx-auto mt-6 max-w-2xl rounded-2xl border border-blue-500/30 bg-blue-950/30 p-5">
           <p className="text-lg font-bold text-white md:text-xl">{release.freeHeadline}</p>
           <p className="mt-2 font-semibold text-blue-200">{release.freeNotice}</p>
@@ -81,6 +86,12 @@ export default function DriverHubPage() {
 
     <div className="mx-auto max-w-5xl px-5 md:px-8">
       <Section id="notice" title="최신 운영 공지">
+        {coverage && <div className="mb-6">
+          <h3 className="text-xl font-bold text-blue-300">버전 {release.publicVersion} · {coverage.headline}</h3>
+          <p className="mt-2">{coverage.example}</p>
+          <p className="mt-2 text-sm leading-6 text-slate-400">{coverage.limits}</p>
+          <a className={link + " mt-3 inline-block"} href="#updates">449에서 달라진 점 보기</a>
+        </div>}
         <div className="rounded-2xl border border-blue-500/25 bg-blue-950/20 p-5">
           <p className="font-bold text-white">현재 Google Play 공개 버전 {release.publicVersion} · {release.freeHeadline}</p>
           <p className="mt-2">{release.freeNotice}</p>
@@ -125,6 +136,10 @@ export default function DriverHubPage() {
         {release.pending && <p className="mb-4"><a className={link} href="#preview">심사 중인 버전 {release.submittedVersion} 변경사항 보기</a></p>}
         <div className={panel}>
           <h3 className="text-lg font-bold text-white">버전 {release.publicVersion} · 현재 공개</h3>
+          {coverage && <div className="mt-4 border-l-2 border-blue-400 pl-4">
+            <h4 className="font-bold text-blue-300">449 대비 주요 변경점 · {coverage.headline}</h4>
+            <p className="mt-1">{coverage.comparison}</p>
+          </div>}
           <Notes notes={release.currentNotes} />
           {release.publicVersion === 450 && <>
             <p className="mt-4">{release.rolloutNotice}</p>
