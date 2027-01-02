@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { memberAccess } from "./driver-members";
 import { driverHubAnswer } from "./driver-hub-chat";
 import { driverHubReleaseState } from "./driver-hub-release";
-import { answerDriverQuestion, driverSafetyAnswer, publicSafetyNotice, releaseAnswer, withheld } from "./driver-answers";
+import { answerDriverQuestion, driverSafetyAnswer, memberAnswer, publicSafetyNotice, releaseAnswer, type SourceAnswer, withheld } from "./driver-answers";
 import { privateQuestion } from "./driver-question";
 import { steps, usage } from "./driver-guide";
 import { callbackAvailable } from "./machinecare-callback-store";
@@ -34,6 +34,11 @@ export async function memberSiteChat(
 ) {
   const respond = (reply: string, sources: string[] = [], extras: Record<string, unknown> = {}, status = 200) =>
     NextResponse.json({ reply, sources, service, ...extras }, { headers, status });
+  const driverReply = (card: SourceAnswer) => {
+    const { answer, appliesTo, credit } = memberAnswer(card);
+    return respond([answer, "적용 범위 · " + appliesTo, credit,
+      "기준이 바뀌었을 수 있으니 최신 안내를 확인하세요."].filter(Boolean).join("\n"), ["자료 기반 답변"]);
+  };
   const text = questions.at(-1)!.trim();
   const q = compact(text);
   const sensitive = (value: string) => privateQuestion(value) || driver.test(compact(value)) ||
@@ -49,8 +54,7 @@ export async function memberSiteChat(
       const trusted = !!origin && origin === process.env.DRIVER_MEMBER_ORIGIN;
       if (access === 200 && trusted) {
         const card = driverSafetyAnswer(q);
-        if (card) return respond([card.answer, card.scope+" · "+card.reviewed+" 확인", card.url].join("\n"),
-          [card.source,card.url]);
+        if (card) return driverReply(card);
       }
       const status = access !== 200 ? (service === "driver" ? access : 200) : 403;
       const error = access !== 200 ? "membership_required" : "origin";
@@ -68,7 +72,7 @@ export async function memberSiteChat(
     if (/개인정보|환불|탈퇴|이메일|문의|가입|무료|유료|입금|공개버전|심사|다운로드|앱소개/.test(q)) return respond(basic, publicSources);
     if (privateQuestion(text) || text.length > 180) return respond("개인정보 없이 한 가지 주제만 질문해 주세요.");
     const current=releaseAnswer(q);
-    if (current) return respond(current.answer+"\n"+current.scope+" · "+current.reviewed+" 확인\n"+current.url,[current.source,current.url]);
+    if (current) return driverReply(current);
     if (withheld(q)) return respond(uncertain);
     if (!/449/.test(q)) {
       const items = /설치|접근성|권한|오버레이|다른앱위/.test(q) ? steps :
@@ -81,8 +85,7 @@ export async function memberSiteChat(
     }
     const answer = answerDriverQuestion(text);
     if (!answer || "error" in answer) return respond(uncertain);
-    return respond([answer.answer, answer.kind + " · " + answer.scope + " · " + answer.reviewed + " 확인", ...answer.evidence.map(e => e.source + " · " + e.scope + "\n" + e.url)].join("\n"),
-      answer.evidence.flatMap(e => [e.source,e.url]));
+    return driverReply(answer);
   }
 
   const intent = classifyIntent(text);

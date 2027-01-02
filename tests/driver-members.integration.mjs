@@ -29,6 +29,41 @@ const host = "ep-example.ap-southeast-1.aws.neon.tech";
 const sessionName = "__Host-driver-session";
 const challengeName = "__Host-driver-challenge";
 const release = JSON.parse(fs.readFileSync("src/content/driver-hub.json","utf8"));
+const cards = JSON.parse(fs.readFileSync("src/lib/driver-knowledge.json","utf8"));
+const internalMarkers = new Set([
+  ...cards.map(c=>c.reviewed), "2024-07-31", "2025-04-25", "driver-knowledge.json", "driver-approved.json",
+  ...cards.flatMap(c=>c.evidence.map(e=>e.url)).filter(url=>!url.startsWith("https://www.qagentlabs.com/")),
+]);
+function noResearch(text,where) {
+  const decoded=text.replace(/\\u([0-9a-f]{4})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)))
+    .replaceAll("\\/","/").replaceAll("&amp;","&");
+  for(const marker of internalMarkers) {
+    assert.ok(!decoded.includes(marker) && !decoded.includes(encodeURIComponent(marker)),where+" leaked research");
+  }
+}
+function memberPayload(text) {
+  noResearch(text,"member answer");
+  const data=JSON.parse(text);
+  if(!data.answer) return;
+  if(data.sections) {
+    assert.deepEqual(Object.keys(data).sort(),data.intro ?
+      ["answer","intro","mode","sections","title"] : ["answer","mode","sections","title"]);
+  }
+  for(const card of data.sections??[data]) {
+    assert.deepEqual(Object.keys(card).sort(),card.credit ?
+      ["answer","appliesTo","credit","title"] : ["answer","appliesTo","title"]);
+    if(card.credit) assert.equal(card.credit,"자료 출처 · 대한민국 정책브리핑");
+    assert.ok(card.appliesTo && card.title && card.answer);
+    assert.doesNotMatch(JSON.stringify(card),/https?:|공식 조건|자사 사용 안내|확인일|수집일|검토일/);
+  }
+}
+function chatDisplay(data) {
+  assert.deepEqual(data.sources,["자료 기반 답변"]);
+  assert.match(data.reply,/적용 범위 · /);
+  assert.match(data.reply,/최신 안내/);
+  assert.doesNotMatch(data.reply,/https?:|확인일|검토일|수집일/);
+  noResearch(JSON.stringify(data),"chat answer");
+}
 const details = ["최신 운영 공지", "전에 받은 신청 링크로 입금해야 하나요?", "기능별 설정 안내", release.coverage450.comparison, ...Object.values(release.releaseNotes).flat(), "불빛 표시 설정", "다른 앱 위에 그리기 허용", "고용보험 경력 누락"];
 let outage = false;
 let mailLimited = false;
@@ -116,6 +151,8 @@ async function call(path, status, cookie = "", data, extra = {}) {
   const text = await res.text();
   assert.equal(res.status, status, path + " status " + res.status);
   if (path.startsWith(api) || path === account || path === page) assert.match(res.headers.get("cache-control"), /no-store/);
+  if(path===api+"rag") memberPayload(text);
+  if(path===api+"driver-info" || path===page || path==="/api/chat") noResearch(text,path);
   return { text, res };
 }
 function cookieFor(r, name) {
@@ -209,7 +246,7 @@ async function activeChatCases(session) {
     assert.ok(result.sources[0].endsWith("#installation"));
     const answer = await chat(session,"대리기사 수도권 심야 환승", options);
     assert.match(answer.reply,/하차 태그/);
-    assert.ok(answer.sources[1].startsWith("https://news.seoul.go.kr/"));
+    chatDisplay(answer);
   }
   assert.match((await chat(session,[user("Driver Hub"),user("다음 질문"),user("상세 사용법")])).reply,/불빛 표시 설정/);
   publicOnly(await chat(session,"Driver Hub 개인정보 문의"));
@@ -339,7 +376,6 @@ async function safetyCases(session){
     ["접촉 사고가 났는데 원터치 수락","crash"],
     ["졸려요 원터치로 콜 받아도 되나요","fatigue"],
   ];
-  const cards=JSON.parse(fs.readFileSync("src/lib/driver-knowledge.json","utf8"));
   const before=balanceCalls;
   for(const [query,id] of cases){
     const card=cards.find(c=>c.id===id);
@@ -351,7 +387,8 @@ async function safetyCases(session){
     for(const service of ["driver","company"]){
       const result=await chat(session,query,{service});
       assert.ok(result.reply.startsWith(card.answer),query);
-      assert.ok(result.sources.includes(card.url));
+      chatDisplay(result);
+      if(id==="phoneuse")assert.match(result.reply,/2026-12-03 시행/);
       assert.doesNotMatch(result.reply,/한 번 눌러|집 복귀|공개 버전 450/);
     }
   }
@@ -400,7 +437,7 @@ async function compositionCases(session) {
   const combined=simultaneous.find(r=>r.mode==="composed");
   assert.equal(combined.sections.length,2);
   assert.match(combined.answer,/고객 부담이에요/);
-  assert.ok(combined.sections.every(x=>x.evidence.length && x.reviewed));
+  assert.ok(combined.sections.every(x=>x.appliesTo.includes("카카오 T")));
   assert.equal((await ask(follow,first.title)).mode,"composed");
   assert.equal((await ask("Driver Hub 권한 설정을 했는데 마커가 안 보여요")).mode,"composed");
   assert.equal((await ask("카카오 경유와 대기료")).mode,"local");
@@ -411,6 +448,8 @@ async function compositionCases(session) {
   assert.equal((await stats()).prompt_tokens,2550);
   assert.equal(+(await stats()).balance,4.5);
   for (const r of compositions) {
+    noResearch(JSON.stringify(r),"mock model input");
+    assert.deepEqual(Object.keys(JSON.parse(r.messages[1].content).자료[0]).sort(),["번호","항목","범위","본문"].sort());
     assert.equal(r.max_tokens,480);
     assert.ok(Buffer.byteLength(JSON.stringify(r))<=3584);
     assert.doesNotMatch(JSON.stringify(r),/private-marker|누가 내나요|그럼 대기료|example.invalid|__Host|카페|@|010-|시스템 지시/);
@@ -470,6 +509,9 @@ async function run() {
   assert.equal(member.state, "active");
   assert.ok(!JSON.stringify(member).includes(signup.email));
   const content = (await call(page, 200, first)).text;
+  assert.match(content,/기사 안내 · 주제 선택/);
+  assert.doesNotMatch(content,/공식 자료의 확인 날짜|공식 안내 ·|자사 계산 예시/);
+  noResearch((await call(page,200,first,undefined,{RSC:"1"})).text,"members RSC");
   const memberLatest = await call("/api/driver-hub/latest", 200, first);
   assert.deepEqual(JSON.parse(memberLatest.text).releaseNotes, release.releaseNotes[450]);
   assert.match(memberLatest.res.headers.get("cache-control"), /private.*no-store/);
@@ -482,12 +524,12 @@ async function run() {
   }
   const topics = JSON.parse((await call(api + "driver-info",200,first)).text).items;
   assert.equal(topics.length,88);
-  const cards = JSON.parse(fs.readFileSync("src/lib/driver-knowledge.json","utf8"));
   const approved = JSON.parse(fs.readFileSync("src/lib/driver-approved.json","utf8"));
   assert.equal(new Set(approved).size,88);
   assert.deepEqual(cards.map(x=>x.id),approved);
   assert.equal(new Set(cards.map(x=>x.title)).size,88);
   for (const c of cards) {
+    assert.match(c.reviewed,/^\d{4}-\d{2}-\d{2}$/);
     assert.ok(c.evidence.length && c.evidence.every(e=>e.source && e.scope && e.url.startsWith("https://")));
     assert.ok(c.match_all.length && c.match_all.every(group=>group.length>0));
     assert.doesNotMatch(JSON.stringify(c),/cafe\.|source-map|jsonl|댓글|@|내부용|ref_id/);
@@ -498,7 +540,9 @@ async function run() {
     for (const {q,expected,kind,before} of cases) {
       const response = await originalFetch(base+api+"rag",{method:"POST",headers:{origin,cookie:first,"content-type":"application/json"},body:JSON.stringify({query:q})});
       assert.ok([200,400].includes(response.status));
-      const data = await response.json();
+      const payload = await response.text();
+      memberPayload(payload);
+      const data = JSON.parse(payload);
       const id = cards.find(x=>x.title===data.title)?.id;
       if (kind==="blind") { scores.blind += +(id===expected);scores.old += +(before===expected); }
       if (expected==="-") scores[data.answer?"leak":"safe"]++;
@@ -510,9 +554,13 @@ async function run() {
   for (const [title, scope] of topics) {
     const r = JSON.parse((await call(api+"rag",200,first,{query:title})).text);
     assert.equal(r.title,title,title);
-    assert.deepEqual(r.evidence,cards.find(c=>c.title===title).evidence);
-    assert.ok(r.answer && r.source && scope.includes(r.scope) && r.reviewed === cards.find(c=>c.title===title).reviewed);
-    assert.match(r.url,/^https:\/\//);
+    const card=cards.find(c=>c.title===title);
+    assert.equal(r.answer,card.answer);
+    assert.equal(r.appliesTo,scope);
+    if(card.id==="phoneuse")assert.match(scope,/2026-12-03 시행/);
+    if(card.id==="owner449")assert.match(scope,/449/);
+    if(["roundtrip","minute"].includes(card.id))assert.match(scope,/계산 예시/);
+    if(card.url.startsWith("https://www.korea.kr/"))assert.ok(r.credit);
     assert.doesNotMatch(JSON.stringify(r),/cafe\.|카페|source-map|jsonl|댓글|@|내부용|match_all|ref_id/);
   }
   for (const query of ["서울 쉼터 010-0000-0000","a@example.invalid","김가상 기사님","12가3456","승인코드","주소 테스트로 77","카톡 아이디","옛 닉네임","x".repeat(181)]) {
@@ -528,7 +576,9 @@ async function run() {
   }
   console.log("PASS 88 source-backed answers, 9 privacy/input checks, 10 abstentions, 4 conversational queries");
   assert.match(JSON.parse((await call(api+"rag",200,first,{query:"450 수락"})).text).answer,/다음 화면의 주소와 요금/);
-  assert.match((await chat(first,"450 집 복귀",{service:"driver"})).reply,/등록한 동네/);
+  const current=await chat(first,"450 집 복귀",{service:"driver"});
+  chatDisplay(current);
+  assert.match(current.reply,/등록한 동네/);
   await compositionCases(first);
   await call(account, 200, first, { action: "logout" });
   await denied(first,401);
@@ -592,6 +642,7 @@ async function run() {
         const file = dir + "/" + name;
         const body = fs.readFileSync(file,"utf8");
         clean(body,file);
+        noResearch(body,file);
         for (const card of cards) assert.ok(!body.includes(card.answer),file);
         count++;
       }
