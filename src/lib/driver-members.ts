@@ -1,4 +1,5 @@
 import "server-only";
+import { readStats } from "./driver-stats";
 import { neon } from "@neondatabase/serverless";
 import { createHmac, randomBytes, randomInt } from "node:crypto";
 import { cookies } from "next/headers";
@@ -60,6 +61,20 @@ export async function memberAccess(): Promise<200 | 401 | 403 | 503> {
     const status = row?.status;
     return status === 200 || status === 401 || status === 403 ? status : 503;
   } catch { return 503; }
+}
+
+// The database checks the session and the single pinned owner in the same statement.
+export async function ownerStats() {
+  try {
+    const digest = await sessionDigest();
+    if (!digest) return { status: 401 } as const;
+    if (memberMode() !== "members") return { status: 503 } as const;
+    const sql = database();
+    const [row] = await sql`SELECT driver_web.member_stats(${digest}, ${consentVersion}) AS report`;
+    return readStats(row?.report);
+  } catch {
+    return { status: 503 } as const;
+  }
 }
 
 export async function logout(raw?: string) {

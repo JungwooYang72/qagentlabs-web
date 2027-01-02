@@ -18,6 +18,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/driver-hub/admin",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        ],
+      },
+      {
         source: "/driver-hub/:path*",
         headers: [{ key: "Cache-Control", value: "private, no-store" }],
       },
