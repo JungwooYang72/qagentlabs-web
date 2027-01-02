@@ -19,7 +19,7 @@ function openings(plan: Plan) {
 
 function requestFor(plan: Plan) {
   const data = {
-    유형: plan.kind, 자료: plan.sources.map((s,i)=>({번호:i+1,항목:plan.labels[i],범위:s.scope,기준일:s.reviewed,본문:s.answer})),
+    유형: plan.kind, 자료: plan.sources.map((s,i)=>({번호:i+1,항목:plan.labels[i],범위:s.appliesTo,본문:s.answer})),
     도입문: openings(plan),
   };
   return JSON.stringify({

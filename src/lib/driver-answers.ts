@@ -5,12 +5,53 @@ import approved from "./driver-approved.json";
 import records from "./driver-knowledge.json";
 
 const ids = new Set(approved);
-const topics = records.filter(item => ids.has(item.id));
+// Display copy is separate from research metadata. Never fall back to a raw scope or URL.
+const applications: Record<string, string> = {
+  seoulrest:"서울 이동노동자 쉼터", gbus:"경기도 버스", express:"고속도로", towing:"고속도로 긴급 견인",
+  phoneuse:"국내 운전 · 도로교통법 제49조 (2026-12-03 시행)",
+  myloss:"분실물", pickupitem:"습득물", phoneloss:"분실 휴대폰", career:"운전경력증명서",
+  worktype:"노무제공자 직종 범위", workrecord:"경력증명 디지털배지",
+  iphone:"카카오 T 대리 기사 앱 · iOS", owner449:"Driver Hub 449 · Android",
+  aid:"국내 구급 신고", transfer:"수도권 통합요금 적용 교통수단", nam:"남양주 간이쉼터",
+  gbar:"경기 시내버스", owl:"서울 심야버스", rail:"코레일 수도권 광역전철", roads:"서울 도로",
+  parkmap:"서울 주차장", taxistand:"서울 택시", home:"카카오 T 픽커 대리",
+  hubstart:"Driver Hub 450 · Android 설치", hubperm:"Driver Hub 450 · Android 권한",
+  hubset:"Driver Hub 450 · 운행 설정", hubgrade:"Driver Hub 450 · 콜 비교", hubmark:"Driver Hub 450 · 마커",
+  tjoin:"티맵 대리 기사 지원", tperm:"티맵 대리 기사 앱", kjoin:"카카오 T 대리 기사 지원",
+  krenew:"카카오 T 대리 기사 앱", knum:"카카오 T 대리 · 회선 변경", kreturn:"카카오 T 대리 · 재가입",
+  kmanual:"카카오 T 대리 · 수동변속기", kready:"카카오 T 대리 · 콜 수신", kcard:"카카오 T 대리 · 콜 선택",
+  kmulti:"카카오 T 대리 · 병행 운행", karea:"카카오 T 대리 · 운행 지역", kshift:"카카오 T 대리 · 운행 시간",
+  pickstart:"카카오 T 픽커 · 대리 모드", pickother:"카카오 T 픽커 · 주문", pickcancel:"카카오 T 픽커 · 취소",
+  pickstarttrip:"카카오 T 픽커 · 출발", meet:"카카오 T 픽커 · 고객 만남", absent:"카카오 T 픽커 · 연락 두절",
+  route:"카카오 T 대리 · 경유와 변경", adjust:"카카오 T 픽커 · 차량 인수", parking:"카카오 T 픽커 · 운행 완료",
+  leave:"카카오 T 픽커 · 하차", handover:"카카오 T 픽커 · 운행 중단", dispute:"카카오 T 픽커 · 고객 응대",
+  claim:"카카오 T 픽커 · 사고 접수", carblocked:"카카오 T 대리 고객 앱", forgot:"카카오 T 대리 고객 앱",
+  fee:"카카오 T·티맵 대리 기사 앱", meter:"카카오 T 대리 · 요금 유형", income:"카카오 T 대리 · 수입 항목",
+  waitpay:"카카오 T 대리 · 출발지 대기", toll:"카카오 T 일반 대리 · 통행료", parkingfee:"카카오 T 대리 · 부대비용",
+  pay:"카카오 T 대리·픽커 · 카드 결제", receipt:"카카오 T 대리 고객 앱", reprice:"카카오 T 대리 · 요금 조정",
+  tip:"카카오 T 대리 · 추가 금액", coupon:"카카오 T 대리 고객 앱", rent:"카카오 T 대리 · 렌터카",
+  replacement:"카카오 T 멤버스 · 대체 이동 지원", consign:"일반 대리·픽커 · 탁송 구분", fuel:"카카오 T 픽커 · 주유",
+  bt:"Android · 블루투스", alerts:"Android · 알림", sleep:"Google Pixel · 최대 절전", net:"Android · 데이터 연결",
+  err:"Android · 앱 오류", power:"Android · 배터리", gps:"Android · 위치 설정", map:"Google Pixel · 기본 앱 선택",
+  crash:"도로교통법 제54조", ice:"겨울철 도로 살얼음", rain:"빗길 안전거리", fatigue:"고속도로 운전 피로",
+  biz:"카카오 T 비즈니스 · 법인카드 대리", wrongstart:"카카오 T 고객 앱",
+  pmcheck:"전동킥보드·전기자전거", pmsafe:"전동킥보드·전기자전거 보관",
+  minute:"계산 예시 · 표시 요금 기준", roundtrip:"계산 예시 · 전체 소요 시간 기준",
+};
+
+// Public attribution only. Never copy citations or identifiers from the retrieval index.
+const policyCredits = new Set(["express","towing","ice","rain","fatigue","pmcheck","pmsafe"]);
+function display(id: string) {
+  return { appliesTo: applications[id],
+    credit: policyCredits.has(id) ? "자료 출처 · 대한민국 정책브리핑" : undefined };
+}
+
+const topics = records.filter(item => ids.has(item.id) && Object.hasOwn(applications, item.id));
 type Topic = typeof topics[number];
 const clean = (value: string) => value.normalize("NFKC").toLowerCase().replace(/[^가-힣a-z0-9]/g, "");
 
 export function driverTopics() {
-  return topics.map(({ title, scope, kind }) => [title, kind + " · " + scope]);
+  return topics.map(({ id, title }) => [title, applications[id]]);
 }
 
 export function withheld(s: string) {
@@ -54,7 +95,7 @@ export function driverSafetyAnswer(s: string) {
   const item = topics.find(t => t.id===id);
   if (!item) return null;
   const { title, scope, source, url, answer, kind, reviewed, evidence } = item;
-  return { title, scope, source, url, answer, kind, reviewed, evidence };
+  return { title, scope, source, url, answer, kind, reviewed, evidence, ...display(item.id) };
 }
 
 function match(s: string) {
@@ -113,7 +154,7 @@ export function releaseAnswer(s: string) {
   if (!answer) return null;
   const source="QAgentLabs", scope="Driver Hub Android 450", url="https://www.qagentlabs.com/driver-hub/members#updates";
   return {title:"Driver Hub 450 변경사항",source,scope,url,answer,kind:"자사 공식 안내",reviewed:"2026-12-31",
-    evidence:[{source,scope,url}]};
+    evidence:[{source,scope,url}], appliesTo:"Driver Hub 450 · Android", credit:undefined};
 }
 
 export function answerDriverQuestion(query: unknown) {
@@ -129,7 +170,7 @@ export function answerDriverQuestion(query: unknown) {
   const item = match(s);
   if (!item) return null;
   const { title, scope, source, url, answer, kind, reviewed, evidence } = item;
-  return { title, scope, source, url, answer, kind, reviewed, evidence };
+  return { title, scope, source, url, answer, kind, reviewed, evidence, ...display(item.id) };
 }
 
 // Only these related topics may be combined. Other approved answers stay local.
@@ -147,6 +188,11 @@ const labels: Record<string,string> = {
   gbus:"경기 버스",transfer:"환승 시간",owl:"서울 심야버스",rail:"전철 시간표",minute:"분당 금액",roundtrip:"복귀 비용",
 };
 export type SourceAnswer = Exclude<ReturnType<typeof answerDriverQuestion>,null | {error:string}>;
+// Serialize this allowlist at every response boundary, including nested AI-edited answers.
+export function memberAnswer({ title, answer, appliesTo, credit }: SourceAnswer) {
+  return { title, answer, appliesTo, credit };
+}
+
 export type Plan = { kind: "함께 보기" | "이어서 보기" | "상황별 점검"; sources: SourceAnswer[]; labels: string[] };
 
 export function planQuestion(query: string, previous?: string): Plan | null {

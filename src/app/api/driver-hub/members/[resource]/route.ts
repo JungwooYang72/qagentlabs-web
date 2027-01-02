@@ -1,5 +1,5 @@
 import { compose } from "@/lib/driver-composition";
-import { answerDriverQuestion, driverTopics, planQuestion } from "@/lib/driver-answers";
+import { answerDriverQuestion, driverTopics, memberAnswer, planQuestion } from "@/lib/driver-answers";
 import { memberAccess } from "@/lib/driver-members";
 import { steps, usage } from "@/lib/driver-guide";
 
@@ -66,11 +66,10 @@ export async function POST(req: Request, { params }: Context) {
     const composition=await compose(plan);
     const finalAccess=await memberAccess();
     if (finalAccess!==200) return reply(finalAccess,{error:"membership_required"});
-    const sources=composition?.sources ?? plan.sources;
-    const latest=plan.sources.at(-1)!;
-    return reply(200,{...latest, sections:sources, mode:composition?"composed":"local",
-      intro:composition?.intro, answer:sources.map(s=>s.answer).join("\n\n")});
+    const sections=(composition?.sources ?? plan.sources).map(memberAnswer);
+    return reply(200,{title:plan.sources.at(-1)!.title, sections, mode:composition?"composed":"local",
+      intro:composition?.intro, answer:sections.map(s=>s.answer).join("\n\n")});
   }
   if (!result) return reply(200, { answer: null, reason: "no_verified_match" });
-  return reply(200, result);
+  return reply(200, memberAnswer(result));
 }

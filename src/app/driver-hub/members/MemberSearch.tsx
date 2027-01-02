@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { privateQuestion } from "@/lib/driver-question";
 
-type Answer = { kind: string; title: string; scope: string; reviewed: string; answer: string; evidence: { url: string; source: string; scope: string }[] };
+type Answer = { title: string; answer: string; appliesTo: string; credit?: string };
 
 export default function MemberSearch({ topics }: { topics: string[][] }) {
   const [filter, setFilter] = useState("");
   const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState<(Answer & { sections?: Answer[]; intro?: string }) | null>(null);
+  const [answer, setAnswer] = useState<(Answer | { sections: Answer[]; intro?: string }) | null>(null);
   const [previous, setPrevious] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -20,7 +20,7 @@ export default function MemberSearch({ topics }: { topics: string[][] }) {
       return;
     }
     setBusy(true);
-    setStatus("공식 자료를 확인하고 있습니다.");
+    setStatus("관련 안내를 찾고 있습니다.");
     try {
       const result = await fetch("/api/driver-hub/members/rag", {
         method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
@@ -38,8 +38,8 @@ export default function MemberSearch({ topics }: { topics: string[][] }) {
   }
   return <section id="driver-info" className="scroll-mt-20 my-8 space-y-4">
     <h2 className="text-white text-2xl font-bold">대리기사 정보 · 회원 전용 챗봇</h2>
-    <p>공식 자료의 확인 날짜와 적용 범위를 살펴보세요. 개인 경험, 실시간 조회, 개별 사고·보험 판단은 제공하지 않습니다.</p>
-    <p className="text-sm text-slate-300">여러 안내를 함께 볼 때는 공식 자료만 DeepSeek로 정리할 수 있습니다. 입력한 질문과 회원 정보는 보내지 않습니다.</p>
+    <p>기관·플랫폼 안내와 Driver Hub 사용법, 계산 예시를 정리했습니다. 실시간 정보나 개별 사고·보험 판단은 제공하지 않습니다.</p>
+    <p className="text-sm text-slate-300">여러 주제를 함께 질문하면 DeepSeek가 선택된 안내의 순서와 표현을 정리할 수 있습니다. 입력한 질문과 회원 정보는 보내지 않습니다.</p>
     {previous && <p className="text-sm text-blue-200">이전 주제 · {previous} <button type="button" className="underline ml-2" onClick={()=>{setPrevious("");setAnswer(null);setQuestion("");setStatus("");}} disabled={busy}>새 대화</button></p>}
     <form className="space-y-3" onSubmit={e => {e.preventDefault(); void search(question);}}>
       <label htmlFor="driver-question">이름·전화번호·주소·차량번호를 빼고 질문하세요. 이어서 물을 땐 ‘그럼’으로 시작하세요.</label>
@@ -52,16 +52,18 @@ export default function MemberSearch({ topics }: { topics: string[][] }) {
     <div role="status" aria-live="polite">
       {status}
       {answer && <article className="p-5 rounded-xl bg-blue-950 space-y-3">
-        {answer.intro && <p><span className="block text-sm text-blue-200">AI 편집 · 공식 자료</span>{answer.intro}</p>}
-        {(answer.sections ?? [answer]).map(item => <div className="space-y-2" key={item.title}>
+        <p className="text-sm text-blue-200">자료 기반 답변{"intro" in answer && answer.intro ? " · AI 편집" : ""}</p>
+        {"intro" in answer && answer.intro && <p>{answer.intro}</p>}
+        {("sections" in answer ? answer.sections : [answer]).map(item => <div className="space-y-2" key={item.title}>
         <h3 className="font-bold text-white">{item.title}</h3>
         <p>{item.answer}</p>
-        <p className="text-sm text-blue-200">{item.kind} · {item.scope} · {item.reviewed} 확인</p>
-        {item.evidence.map(item => <a key={item.url} className="block underline" href={item.url} target="_blank" rel="noopener noreferrer">{item.source} · {item.scope} ↗</a>)}
+        <p className="text-sm text-blue-200">적용 범위 · {item.appliesTo}</p>
+        {item.credit && <p className="text-sm text-slate-300">{item.credit}</p>}
         </div>)}
+        <p className="text-sm text-slate-300">기준이 바뀌었을 수 있습니다. 이용 전 해당 기관이나 앱의 최신 안내를 확인하세요.</p>
       </article>}
     </div>
-    <h3 className="font-bold">공식 자료로 답할 수 있는 주제</h3>
+    <h3 className="font-bold">기사 안내 · 주제 선택</h3>
     <label className="block">주제 찾기
       <input className="mt-2 w-full rounded-lg border border-slate-500 bg-slate-900 p-3" type="search"
         placeholder="예시  카카오, 통행료, 쉼터" value={filter} onChange={e => setFilter(e.target.value)} />
