@@ -1,5 +1,6 @@
 // Run with node tests/driver-members.integration.mjs after next build.
 // Only the loopback server receives requests. No mail or database traffic leaves this process.
+import { checkOwnerStats } from "./driver-owner-cases.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
@@ -11,12 +12,13 @@ await db.exec(fs.readFileSync("db/driver-web/001-members.sql","utf8"));
 await db.exec(fs.readFileSync("db/driver-web/002-rag.sql","utf8"));
 await db.exec(fs.readFileSync("db/driver-web/003-rag-safety.sql","utf8"));
 await db.exec(fs.readFileSync("db/driver-web/004-rag-holds.sql","utf8"));
+await db.exec(fs.readFileSync("db/driver-web/005-member-stats.sql","utf8"));
 const compositions=[];
 let balanceCalls=0, scenario="";
 const rows = async (sql, args=[]) => (await db.query(sql,args)).rows;
 const memberCount = async () => (await rows("SELECT count(*)::int AS n FROM driver_web.members"))[0].n;
 await db.exec("SET ROLE driver_member_web");
-for (const table of ["members","sessions","quotas","challenges","rag_control","rag_report","rag_day","rag_slots"]) {
+for (const table of ["stats_owner","members","sessions","quotas","challenges","rag_control","rag_report","rag_day","rag_slots"]) {
   await assert.rejects(db.query("SELECT * FROM driver_web."+table), /permission denied/);
 }
 await db.exec("RESET ROLE");
@@ -45,12 +47,15 @@ global.fetch = async (input, init) => {
   if (url.hostname === host.replace("ep-example.","api.") && url.pathname === "/sql") {
     if (outage) return new Response("", {status:503});
     const { query, params } = JSON.parse(init.body);
-    assert.match(query,/^SELECT driver_web\.(access_status|issue|verify|end_session|rag_reserve|rag_finish)\(/);
+    assert.match(query,/^SELECT driver_web\.(access_status|issue|verify|end_session|rag_reserve|rag_finish|member_stats)\(/);
     assert.ok(!JSON.stringify(params).includes("@"));
     const result = await db.transaction(async tx=>{
       await tx.exec("SET LOCAL ROLE driver_member_web");
       return tx.query(query,params);
     });
+    if (query.startsWith("SELECT driver_web.member_stats(")) {
+      return Response.json({fields:[{name:"report",dataTypeID:3802}],rows:result.rows.map(x=>[JSON.stringify(x.report)]),rowCount:1,command:"SELECT"});
+    }
     return Response.json({fields:[{name:"status",dataTypeID:23}],rows:result.rows.map(x=>[String(x.status)]),rowCount:1,command:"SELECT"});
   }
   if (url.href==="https://api.deepseek.com/user/balance") {
@@ -437,6 +442,7 @@ async function run() {
   await app.prepare();
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   base = "http://127.0.0.1:" + server.address().port;
+  await checkOwnerStats({db, rows, sign, call, signup, login, sessionName, account, setOutage: value => { outage = value; }});
   const publicPage = (await call("/driver-hub", 200)).text;
   clean(publicPage,"public");
   for (const label of ["play.google.com/store/apps/details", "회원가입", "로그인", "현재 무료", "450", "전국 서비스 확대", "기사 실무정보", "회원 전용 챗봇"]) assert.ok(publicPage.includes(label));

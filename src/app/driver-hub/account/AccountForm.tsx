@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export default function AccountForm({ action, consent }: { action: "signup" | "login" | "logout" | "withdraw"; consent?: string }) {
+export default function AccountForm({ action, consent, statsLogin }: { statsLogin?: boolean; action: "signup" | "login" | "logout" | "withdraw"; consent?: string }) {
   const [verify, setVerify] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,7 +23,10 @@ export default function AccountForm({ action, consent }: { action: "signup" | "l
       const data = await response.json();
       setMessage(data.message);
       if (!response.ok) { setVerify(false); return; }
-      if (exit || verify) location.replace(exit || withdraw ? "/driver-hub" : "/driver-hub/members");
+      if (exit || verify) {
+        const destination = action === "login" && statsLogin ? "/driver-hub/admin" : "/driver-hub/members";
+        location.replace(exit || withdraw ? "/driver-hub" : destination);
+      }
       else setVerify(true);
     } catch { setMessage("연결을 확인하고 다시 시도해 주세요."); }
     finally { setBusy(false); }
