@@ -26,7 +26,8 @@ const origin = "https://members.example.invalid";
 const host = "ep-example.ap-southeast-1.aws.neon.tech";
 const sessionName = "__Host-driver-session";
 const challengeName = "__Host-driver-challenge";
-const details = ["불빛 표시 설정", "다른 앱 위에 그리기 허용", "고용보험 경력 누락"];
+const release = JSON.parse(fs.readFileSync("src/content/driver-hub.json","utf8"));
+const details = ["최신 운영 공지", "전에 받은 신청 링크로 입금해야 하나요?", "기능별 설정 안내", release.coverage450.comparison, ...Object.values(release.releaseNotes).flat(), "불빛 표시 설정", "다른 앱 위에 그리기 허용", "고용보험 경력 누락"];
 let outage = false;
 let mailLimited = false;
 let modelStatus = 200;
@@ -220,6 +221,10 @@ async function denied(cookie, status) {
   await call("/api/chat", status, cookie, { service: "driver", messages: [{role:"user",content:"설치 안내"}] });
   publicOnly(await chat(cookie, "Driver Hub 설치와 권한", {service:"company"}));
   publicOnly(await chat(cookie, "고용보험 경력 누락", {service:"driver"}, status));
+  const latest = await call("/api/driver-hub/latest", 200, cookie);
+  clean(latest.text,"restricted version details");
+  assert.deepEqual(JSON.parse(latest.text).releaseNotes,[release.freeHeadline]);
+  assert.match(latest.res.headers.get("cache-control"), /private.*no-store/);
   const response = await call(page, status === 401 ? 307 : 200, cookie);
   clean(response.text, "member page");
   if (status === 401) assert.match(response.res.headers.get("location"), /driver-hub\/account/);
@@ -434,7 +439,7 @@ async function run() {
   base = "http://127.0.0.1:" + server.address().port;
   const publicPage = (await call("/driver-hub", 200)).text;
   clean(publicPage,"public");
-  for (const label of ["play.google.com/store/apps/details", "회원가입", "로그인", "현재 무료", "450", "기기별"]) assert.ok(publicPage.includes(label));
+  for (const label of ["play.google.com/store/apps/details", "회원가입", "로그인", "현재 무료", "450", "전국 서비스 확대", "기사 실무정보", "회원 전용 챗봇"]) assert.ok(publicPage.includes(label));
   for (const url of ["/driver-hub/account", "/driver-hub/account?mode=signup", "/privacy", "/terms"]) clean((await call(url, 200)).text, url);
   assert.doesNotMatch(publicPage,/심사 중|451 미리보기/);
   const latest=JSON.parse((await call("/api/driver-hub/latest",200)).text);
@@ -459,6 +464,11 @@ async function run() {
   assert.equal(member.state, "active");
   assert.ok(!JSON.stringify(member).includes(signup.email));
   const content = (await call(page, 200, first)).text;
+  const memberLatest = await call("/api/driver-hub/latest", 200, first);
+  assert.deepEqual(JSON.parse(memberLatest.text).releaseNotes, release.releaseNotes[450]);
+  assert.match(memberLatest.res.headers.get("cache-control"), /private.*no-store/);
+  clean((await call("/api/driver-hub/latest",200)).text, "after member lookup");
+  for (const id of ["notice","updates","faq","installation","usage","driver-info"]) assert.ok(content.includes('id="'+id+'"'));
   for (const marker of details) assert.ok(content.includes(marker));
   for (const resource of ["installation", "usage", "driver-info"]) {
     const r = await call(api + resource, 200, first);
@@ -595,7 +605,7 @@ async function run() {
   publicOnly(await chat("", "운전경력증명서",{service:"driver"},401));
   assert.equal(model.length,5);
   process.env.DRIVER_MEMBER_MODE = "off";
-  await chat("","Driver Hub 설치");
+  publicOnly(await chat("","Driver Hub 설치 및 450 변경사항"));
   assert.equal(model.length,5);
   await chat("","private-marker ERP 연동");
   assert.equal(model.length,6);

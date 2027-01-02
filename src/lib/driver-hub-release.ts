@@ -1,3 +1,4 @@
+import "server-only";
 import data from "@/content/driver-hub.json";
 import { releaseState } from "./driver-hub-state.mjs";
 

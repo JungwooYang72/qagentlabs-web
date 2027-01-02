@@ -111,7 +111,7 @@ export function releaseAnswer(s: string) {
     explicit && /설치|업데이트|용량/.test(s) ? r.rolloutNotice+" "+r.downloadNotice450 :
     (explicit && /버전|변경|기능|판정|격자|공개/.test(s) || s==="450") ? r.currentNotes.join(" ") : null;
   if (!answer) return null;
-  const source="QAgentLabs", scope="Driver Hub Android 450", url="https://www.qagentlabs.com/driver-hub#updates";
+  const source="QAgentLabs", scope="Driver Hub Android 450", url="https://www.qagentlabs.com/driver-hub/members#updates";
   return {title:"Driver Hub 450 변경사항",source,scope,url,answer,kind:"자사 공식 안내",reviewed:"2026-12-31",
     evidence:[{source,scope,url}]};
 }

@@ -366,11 +366,11 @@
     "reviewed": "2026-12-30",
     "answer": "449에서는 마커나 큰 버튼으로 원하는 콜을 고른 뒤 확인 화면에서 주소와 요금을 다시 살펴보고 수락하세요. 콜 선택만으로 배정이 보장되지는 않습니다.",
     "source": "QAgentLabs · 공개 버전 이력",
-    "url": "https://www.qagentlabs.com/driver-hub#updates",
+    "url": "https://www.qagentlabs.com/driver-hub/members#updates",
     "evidence": [
       {
         "source": "QAgentLabs · 공개 버전 이력",
-        "url": "https://www.qagentlabs.com/driver-hub#updates",
+        "url": "https://www.qagentlabs.com/driver-hub/members#updates",
         "scope": "Driver Hub Android 449"
       }
     ],
