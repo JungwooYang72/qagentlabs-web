@@ -22,9 +22,11 @@ test('공개 확인 후 publicVersion 한 곳만 올리면 심사 문구가 사�
   assert.match(notices.site, /현재 Google Play 공개 버전: 450/);
   assert.doesNotMatch(notices.site, /심사 중/);
   assert.match(notices.cafe, /현재 Google Play 공개 버전은 450/);
-  assert.ok(notices.cafe.includes(data.returnNotice450) && notices.cafe.includes(data.playUrl));
-  for (const note of data.releaseNotes[450]) assert.ok(notices.cafe.includes(note));
-  assert.doesNotMatch(notices.cafe, /심사 중/);
+  assert.deepEqual(notices.cafe.split("\n"), [
+    "Driver Hub 배포 안내 · 현재 Google Play 공개 버전은 450입니다.",
+    "https://www.qagentlabs.com/driver-hub",
+  ]);
+  for (const note of data.releaseNotes[450]) assert.ok(notices.site.includes(note));
 });
 
 test('변경 내역이 없는 버전은 배포용 공지를 생성하지 않는다', () => {
@@ -33,14 +35,12 @@ test('변경 내역이 없는 버전은 배포용 공지를 생성하지 않는�
 
 test('무료 안내에 날짜나 영구 무료 약속을 넣지 않는다', () => {
   const { site, cafe } = renderDriverHubNotices(source);
-  for (const notice of [site, cafe]) {
-    assert.match(notice, /현재 무료/);
-    assert.match(notice, /유료 전환 시 공식 사이트에 사전 공지/);
-    assert.match(notice, /자동 결제되지 않습니다/);
-    assert.match(notice, /승인 정보의 유효 기한/);
-    assert.doesNotMatch(notice, /1월 31일|2월 1일|2027-02-01|영구 무료|평생 무료|undefined/);
-  }
-  assert.match(cafe, /각 플랫폼 이용료는 별도/);
+  assert.match(site, /현재 무료/);
+  assert.match(site, /유료 전환 시 공식 사이트에 사전 공지/);
+  assert.match(site, /자동 결제되지 않습니다/);
+  assert.match(site, /승인 정보의 유효 기한/);
+  assert.doesNotMatch(site + cafe, /1월 31일|2월 1일|2027-02-01|영구 무료|평생 무료|undefined/);
+  assert.match(site, /각 플랫폼 자체 이용료는 별도/);
   assert.doesNotMatch(cafe, /forms\.gle|docs\.google|계좌번호/);
 });
 

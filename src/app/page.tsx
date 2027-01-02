@@ -241,13 +241,13 @@ export default function Home() {
                     <div className="h-1.5 w-1.5 rounded-full bg-border mr-2" /> <span>현재 무료 · {driver.freeNotice}</span>
                   </div>
                   <div className="flex items-center">
-                    <div className="h-1.5 w-1.5 rounded-full bg-border mr-2" /> <span>Google Play 공개 버전 {driver.publicVersion}{driver.publicVersion === 450 && <> · <Link href="/driver-hub#updates" className="text-accent underline underline-offset-4">{driver.coverage450.headline}</Link></>}{driver.pending && <> · <Link href="/driver-hub#preview" className="text-accent underline underline-offset-4">{driver.submittedVersion} 심사 중 · 변경사항 보기</Link></>}</span>
+                    <div className="h-1.5 w-1.5 rounded-full bg-border mr-2" /> <span>Google Play 공개 버전 {driver.publicVersion}{driver.publicVersion === 450 && <> · <Link href="/driver-hub" className="text-accent underline underline-offset-4">{driver.coverage450.headline}</Link></>}</span>
                   </div>
                 </div>
               </CardContent>
               <CardFooter className="pt-4 border-t border-border mt-auto">
                 <Link href="/driver-hub" className="text-accent text-sm font-medium flex items-center hover:opacity-80 transition-opacity">
-                  Driver Hub 설치·사용법 및 공지 <ArrowRight className="ml-1 h-3 w-3" />
+                  Driver Hub 소개·다운로드 및 회원 안내 <ArrowRight className="ml-1 h-3 w-3" />
                 </Link>
               </CardFooter>
             </Card>

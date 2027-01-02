@@ -236,7 +236,7 @@ export default function PrivacyPage() {
               접근성 서비스는 <strong>콜 화면의 표시 정보를 기기 내에서 분석</strong>해 색상과 알림으로 요약하고, 기사님이 누른 마커나 버튼에 따라 콜 선택·확인·수락 동작을 전달합니다.
             </li>
             <li>
-              접근성 서비스로 인식한 콜 화면 내용은 서버로 전송하지 않습니다. 앱 버전별 동작은 <Link className="underline" href="/driver-hub#usage">사용법</Link>에서 확인할 수 있습니다.
+              접근성 서비스로 인식한 콜 화면 내용은 서버로 전송하지 않습니다. 앱 버전별 동작은 <Link className="underline" href="/driver-hub/members#usage">회원용 사용법</Link>에서 확인할 수 있습니다.
             </li>
             <li>앱 최초 실행 시 접근성 사용 목적을 고지하고, 이용자의 동의 후에만 활성화됩니다.</li>
           </ul>

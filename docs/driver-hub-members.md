@@ -3,7 +3,7 @@
 ## 공개 범위
 
 - Google Play 설치와 앱 사용은 웹 회원가입 없이 가능하다. 기존 앱 승인 API, 기기 승인 갱신 기한, 유료권, 환불 및 별도 참여 신청은 회원 자격과 무관하다.
-- 회원 전환 후에도 /driver-hub의 기본 소개, 현재 무료와 유료 전환 전 사전 공지, 자동 결제 없음, 공개 버전과 심사 중 변경 요약, 고객 지원 및 Play 링크를 공개한다. 450 공개 상태는 Play Console 프로덕션에서 확인한 뒤에만 변경한다.
+- 회원 전환 후에도 /driver-hub의 기본 소개, 현재 무료와 유료 전환 전 사전 공지, 자동 결제 없음, 공개 버전과 전국 지원 범위, 가입 혜택, 고객 지원 및 Play 링크를 공개한다. 운영 공지·심사 중 변경사항·버전 이력·FAQ와 기능별 사용법은 /driver-hub/members에서 회원 확인 후 제공한다. 공개 버전 조회 API의 releaseNotes는 비회원에게 무료 안내만 반환한다. 450 공개 상태는 Play Console 프로덕션에서 확인한 뒤에만 변경한다.
 - 회원가입은 /driver-hub/account?mode=signup, 로그인은 /driver-hub/account, 회원 자료와 로그아웃은 /driver-hub/members 에서 제공한다. 이메일 소유 확인은 실명이나 대리기사 자격 검증을 의미하지 않는다.
 - 회원 자료는 서버에서만 읽는다. /api/driver-hub/members/ 아래 installation, usage, driver-info는 GET 요청마다 서버 세션과 회원 원장을 대조한다. rag는 POST만 허용하며 인증과 회원 자격 확인 뒤 관련 공식 자료를 검색한다. 입력 거절은 400, 근거가 부족하면 빈 답과 no_verified_match를 돌려준다. 기존 /api/chat의 driver 경로는 전환 후 회원 확인을 거치며 일반 회사 FAQ에 상세 자료를 넣지 않는다.
 - 회원 자격에는 이메일 확인과 동의 기록, active 상태, 유효기간 및 세션 발급 당시와 일치하는 revision이 모두 필요하다. 계정 정지·탈퇴·만료·승인 대기는 거부한다. 가입 재시도로 기존 상태를 바꾸지 않는다. 관리자 정지·탈퇴 처리 시 revision을 교체한다. 본인이 탈퇴하면 회원 원장을 삭제하고 다시 가입할 때 새로운 revision을 발급한다.
@@ -49,7 +49,7 @@
 
 | 서버 환경 변수 | 용도 |
 | --- | --- |
-| DRIVER_MEMBER_MODE | 미설정 또는 off는 기존 공개 안내 유지, pilot은 가입 시험과 기존 공개 안내 병행, members는 회원 전환 |
+| DRIVER_MEMBER_MODE | 미설정 또는 off는 회원 인증 중지, pilot은 시험 가입, members는 정상 가입. 모든 모드에서 비회원에게는 제품 소개와 공개 안내만 제공 |
 | DRIVER_MEMBER_ORIGIN | 승인된 HTTPS 웹 주소 한 곳. 프리뷰와 운영을 분리한다. |
 | DRIVER_MEMBER_SECRET | 전용 난수 비밀값. 키 교체 전 계정 식별값 이관 절차 필요 |
 | DRIVER_MEMBER_DATABASE_URL | 회원 전용 Neon 연결. driver_member_web 역할과 sslmode=require 필수 |
@@ -68,7 +68,7 @@
 1. 로컬에서 `node --test tests/driver-hub-*.test.mjs tests/machinecare-*.test.cjs`, TypeScript, 변경 파일 ESLint, `npm run build`를 실행한다. 빌드 후 `node tests/driver-members.integration.mjs`로 Next 서버의 실제 경로와 모의 메일과 로컬 PGlite PostgreSQL를 검사한다. 실제 이메일, 고객 기록 및 유료 API를 사용하지 않는다.
 2. 승인 후 공식 GitHub와 Vercel 프리뷰에 격리된 시험 설정을 사용한다. Play 설치가 계속 가능한지 확인하고 신규·기존 시험 계정의 실제 메일 배달, 재사용 차단, 승인·탈퇴, 세션 만료, 로그아웃, 휴대폰과 PC에서 직접 주소 및 RSC 응답을 검증한다. 이메일 인증번호는 10분 내 한 번만 사용할 수 있다. 발송 요청은 주소별 시간당 5건, 전체 시간당 20건, UTC 하루 75건까지 허용한다. 하루 한도를 기준으로 31일간 최대 2,325건이다. 실패한 시도도 포함한다. 이 제한은 타 서비스 수발신과 공급자의 실제 계정 잔여량을 반영하지 않으므로 활성화 전에 계정 상태와 사용량을 별도로 확인한다.
 3. 최종 검증된 공개 적격 자료만 서버에 연결한다. 원문 카페 글, 작성자·연락처와 비공개 자료, 검색 색인을 public, 클라이언트 코드, 소스맵, 일반 FAQ에 복사하지 않는다. 회원 요청에서만 검색하고 답변 출처, 자료 부족 응답과 실제 응답 품질을 검증한다. 근거가 없는 응답을 외부 모델로 대체하지 않는다.
-4. 실가입과 실제 응답 검증 전에는 운영 전환하지 않는다. 승인된 경우에만 공식 저장소 PR과 Vercel 배포를 사용한다. 운영에서 가입 시험을 진행해야 할 때는 pilot으로 기존 공개 범위를 유지한다. members 전환 시 이전 배포 URL과 캐시도 확인한다. 기존에 공개·복사된 안내는 소급 회수할 수 없다. 전환 후 설정을 제거하면 종전 공개 안내가 다시 보이므로 인증 장애 시 임의로 모드를 지우지 않는다.
+4. 실가입과 실제 응답 검증 전에는 운영 전환하지 않는다. 승인된 경우에만 공식 저장소 PR과 Vercel 배포를 사용한다. 운영에서 가입 시험을 진행해야 할 때는 pilot으로 기존 공개 범위를 유지한다. members 전환 시 이전 배포 URL과 캐시도 확인한다. 기존에 공개·복사된 안내는 소급 회수할 수 없다. 인증에 실패하거나 설정이 없으면 상세 자료를 제공하지 않는다. 인증 장애 시 임의로 모드를 지우지 않는다.
 5. 설정 장애 시 세션을 허용하지 않는다. 회원 전용 자료 페이지나 API가 실패하면 계정 상태와 저장소·메일 연결을 점검하고 이용자에게 문의 경로를 안내한다. 유효한 로그인만 복구하고 앱 승인 API와 타 서비스의 인증은 변경하지 않는다.
 
 [Next.js 서버 권한 확인](https://nextjs.org/docs/app/guides/authentication)과 [OWASP 세션 관리 지침](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)을 참고했다.
